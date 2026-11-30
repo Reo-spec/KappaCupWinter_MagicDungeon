@@ -134,5 +134,8 @@
     <ClInclude Include="MagicInfluence.h">
       <Filter>Magic</Filter>
     </ClInclude>
+    <ClInclude Include="EnemyType.h">
+      <Filter>Character</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

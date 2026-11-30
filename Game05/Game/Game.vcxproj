@@ -256,6 +256,7 @@
     <ClInclude Include="Clear.h" />
     <ClInclude Include="DebugMagicPanel.h" />
     <ClInclude Include="Enemy.h" />
+    <ClInclude Include="EnemyType.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameCamera.h" />
     <ClInclude Include="HpBar.h" />

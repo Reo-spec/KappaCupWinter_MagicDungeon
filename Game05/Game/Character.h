@@ -38,6 +38,9 @@ public:
 	int GetHp()const { return m_baseStatus.hp; }
 	int GetMaxHp()const { return m_baseStatus.maxHp; }
 
+
+	bool IsFrozen()const { return m_magicInfluence.IsFrozen(); }
+
 protected:
 
 	virtual void UpdateAction();

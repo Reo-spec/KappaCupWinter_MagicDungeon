@@ -2,14 +2,9 @@
 #include "Character.h"
 #include "Magic.h"
 #include "HpBar.h"
+#include "EnemyType.h"
 
 class Player;
-
-enum class EnEnemyType :uint8_t
-{
-	Fire,
-	Max
-};
 
 /**castする回数を減らすため
 	なぜcastする回数が減るかというと勝手にintに変えているから*/
@@ -49,7 +44,10 @@ public:
 
 	void SetPlayer(Player* player) { m_player = player; }
 
-	/**炎の魔法のステータスとファイルパスをコピーしていれている*/
+	/**色々な敵の撃つ魔法の種類を返している*/
+	EnMagicType GetEnemyMagic()const { return m_enemyStatus.magicType; }
+
+	/**その敵の魔法のステータスとファイルパスをコピーしていれている*/
 	void SetMagicStatusAndPath(const AttackMagicStatus& status, const char* modelPath);
 
 	void SetMap(const Map* map) { m_map = map; }
@@ -61,6 +59,8 @@ protected:
 
 	//初期化
 	void Init(Vector3 position, const EnemyStatus& status);
+
+	void UpdateAction()override;
 
 	EnemyStatus m_enemyStatus;
 
@@ -103,14 +103,20 @@ protected:
 	/**敵のHPバーを動かす*/
 	void UpdateHpBar();
 
+	/**HPばーを出しておく残り時間を記録している*/
+	void UpdateHpBarTimer();
+
+	/**今、見えているかどうかをカメラからとってくる*/
+	bool IsVisibleFromCamera()const;
+
+	/**HPバーを出しておく残り時間*/
+	float m_hpBarShowTimer = 0.0f;
+
 	/**頭の上のHPバー*/
 	HpBar m_hpBar;
 
 	/**HPバーを見せるか（カメラの後ろ・遠くの敵は見せない）*/
 	bool m_isHpBarVisible = false;
-
-	/**敵が追いかけるかどうか*/
-	bool m_isChase = false;
 
 	int m_enemyState = 0;
 
@@ -136,12 +142,11 @@ class FireEnemy :public IEnemy
 {
 public:
 	void Init(Vector3 position);
-
-protected:
-	void UpdateAction()override;
-
-private:
-
 };
 
+class IceEnemy :public IEnemy 
+{
+public:
+	void Init(Vector3 position);
+};
 

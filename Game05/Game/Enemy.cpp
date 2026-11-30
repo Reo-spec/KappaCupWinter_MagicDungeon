@@ -14,6 +14,23 @@ static constexpr float ATTACK_FRAME_TIME = 0.5f;//TODO(仕様未定)
 /**敵側の1回目の凍る時間の定数*/
 static constexpr float ENEMY_BASE_FROZEN_TIME = 3.0f;//TODO(仕様未定)
 
+/**レイで敵のHPバーの管理を行っている
+ここから下はそれに必要な定数を置いている*/
+
+/**見えなくなったHPバーを消すまでの時間*/
+static constexpr float ENEMY_HP_BAR_KEEP_TIME = 0.5f;//TODO(仕様未定)
+/**之より遠い敵のHPバーは出さない*/
+static constexpr float ENEMY_HP_BAR_MAX_DISTANCE = 2000.0f;//TODO(仕様未定)
+
+
+/**レイの始まり、プレイヤーの足元から頭よりも少し上の位置*/
+static constexpr float RAY_START_OFFSET_Y = 135.0f;//TODO(仕様未定)
+/**レイの終わり、敵の体の真ん中の高さ*/
+static constexpr float RAY_END_OFFSET_Y = 65.0f;//TODO(仕様未定)
+/**レイの終わりを、敵の真ん中から手前に戻す長さ*/
+static constexpr float RAY_END_BACK_LENGTH = 50.0f;//TODO(仕様未定)
+
+
 static constexpr EnemyStatus FIRE_ENEMY_STATUS =
 {
 	EnMagicType::Fire,
@@ -21,12 +38,27 @@ static constexpr EnemyStatus FIRE_ENEMY_STATUS =
 	120.0f,// TODO(仕様未定)
 	"Assets/modelData/fireSlimeAnim.tkm",
 	3.0f,//TODO(仕様未定)
-	1000.0f,//TODO(仕様未定)
-	1200.0f,//TODO(仕様未定)
+	500.0f,//TODO(仕様未定)
+	600.0f,//TODO(仕様未定)
 	{ "Assets/animData/fireSlime_idle.tka",/**animationPathを渡している*/
 	"Assets/animData/fireSlime_move.tka",
 	"Assets/animData/fireSlime_attack.tka",
 	"Assets/animData/fireSlime_die.tka" }
+};
+
+static constexpr EnemyStatus ICE_ENEMY_STATUS =
+{
+	EnMagicType::Ice,
+	280,//TODO(仕様未定)
+	130.0f,//TODO(仕様未定)
+	"Assets/modelData/iceGoblinAnim.tkm",
+	2.0f,//TODO(仕様未定)
+	600.0f,//TODO(仕様未定)
+	700.0f,//TODO(仕様未定)
+	{ "Assets/animData/iceGoblin_idle.tka",
+	"Assets/animData/iceGoblin_move.tka",
+	"Assets/animData/iceGoblin_attack.tka",
+	"Assets/animData/iceGoblin_die.tka", }
 };
 
 void IEnemy::Init(Vector3 position,const EnemyStatus&status)
@@ -52,6 +84,111 @@ void IEnemy::Init(Vector3 position,const EnemyStatus&status)
 	m_magicInfluence.SetBaseFrozenTime(ENEMY_BASE_FROZEN_TIME);
 
 	m_hpBar.Init(ENEMY_HP_BAR_WIDTH, ENEMY_HP_BAR_HEIGHT,Vector4(1.0f, 0.0f, 0.0f, 1.0f));
+}
+
+void IEnemy::UpdateAction()
+{
+
+	if (m_magicInfluence.IsFrozen())
+	{
+		m_modelRender.SetAnimationSpeed(0.0f);
+	}
+	else
+	{
+		m_modelRender.SetAnimationSpeed(1.0f);
+	}
+
+	/**死んだらこの関数の中を通って切り上げ*/
+	if (!m_isAlive) {
+		CountDownDie();
+
+		return;
+	}
+
+	MoveAction();
+
+	//毎フレーム魔法にあったっているかをとっている
+	CheckHitMagic("magic");
+
+	//プレイヤーが渡されていなかったら動かない
+	if (m_player == nullptr) {
+		return;
+	}
+
+	UpdateHpBarTimer();
+
+	if (m_magicInfluence.IsFrozen()) {
+		return;
+	}
+
+	Vector3 diff = m_player->GetPosition() - m_position;
+	diff.y = 0.0f;
+
+	/**プレイヤーの方向を向くかどうかを場合分けしている*/
+	if (diff.Length() < m_enemyStatus.chaseRange)
+	{
+		MoveToTarget(m_player->GetPosition());
+	}
+	else {
+		m_moveSpeed.x = 0.0f;
+		m_moveSpeed.z = 0.0f;
+	}
+
+	if (m_enemyState == 2)
+	{
+		m_moveSpeed.x = 0.0f;
+		m_moveSpeed.z = 0.0f;
+	}
+
+
+	float deltaTime = g_gameTime->GetFrameDeltaTime();
+
+	m_nextAttackLimit -= deltaTime;
+
+	if (diff.Length() <= m_enemyStatus.attackRange && m_nextAttackLimit <= 0.0f) {
+		ReadyMagic();
+		m_nextAttackLimit = m_enemyStatus.attackInterval;
+	}
+
+	CountDownMagicShot();
+
+	ManageEnemyState();
+
+	PlayAnimation();
+
+}
+
+
+bool IEnemy::IsVisibleFromCamera()const 
+{
+	/**遠すぎる敵を切り上げで見ないようにする*/
+	Vector3 toPlayer = m_player->GetPosition() - m_position;
+	if (toPlayer.Length() > ENEMY_HP_BAR_MAX_DISTANCE) 
+	{
+		return false;
+	}
+
+	/**レイの始まり、プレイヤーの頭上*/
+	Vector3 rayStart = m_player->GetPosition();
+	rayStart.y += RAY_START_OFFSET_Y;
+
+	/**敵の体の真ん中に置く*/
+	Vector3 enemyCenter = m_position;
+	enemyCenter.y += RAY_END_OFFSET_Y;
+
+	/**敵の真ん中、終わりから始まりの向き*/
+	Vector3 toStart = rayStart - enemyCenter;
+	toStart.Normalize();
+
+	/***/
+	Vector3 rayEnd = enemyCenter + toStart * RAY_END_BACK_LENGTH;
+
+	/**当たったかどうかを判別している*/
+	Vector3 hitPosition;
+	/**レイの引数は始まりの位置と終わりの位置と当たった位置(座標)をいれる入れ物*/
+	const bool isHit = PhysicsWorld::GetInstance()->RayTest(rayStart, rayEnd, hitPosition);
+
+	return !isHit;
 }
 
 void IEnemy::UpdateHpBar() 
@@ -92,9 +229,32 @@ void IEnemy::UpdateHpBar()
 
 }
 
+
+void IEnemy::UpdateHpBarTimer() 
+{
+	if (IsVisibleFromCamera()) 
+	{
+		/**敵が見えている間は、タイマーをMAXに戻す*/
+		m_hpBarShowTimer = ENEMY_HP_BAR_KEEP_TIME;
+	}
+	else 
+	{
+		/**敵が見えなくなったらじわじわ減らす*/
+		m_hpBarShowTimer -= g_gameTime->GetFrameDeltaTime();
+	}
+
+	if (m_hpBarShowTimer > 0.0f) {
+		/**今までどうり位置を動かす*/
+		UpdateHpBar();
+	}
+	else {
+		m_hpBarShowTimer = 0.0f;
+		m_isHpBarVisible = false;
+	}
+}
+
 void IEnemy::Render(RenderContext& rc)
 {
-
 	//親（Character）の Render で、モデルを描く
 	Character::Render(rc);
 
@@ -117,9 +277,6 @@ void IEnemy::MoveToTarget(const Vector3& target)
 {
 	Vector3 diff = target - m_position;
 	diff.y = 0.0f;
-
-	/**チェイスをtrueにする*/
-	m_isChase = true;
 
 	if (diff.Length() <= 165.0f) {
 		m_moveSpeed.x = 0.0f;
@@ -174,6 +331,8 @@ void IEnemy::ManageEnemyState()
 		m_enemyState = 3;
 	}
 }
+
+
 
 void IEnemy::MagicAttack() 
 {
@@ -288,90 +447,7 @@ void FireEnemy::Init(Vector3 position)
 
 }
 
-void FireEnemy::UpdateAction()
+void IceEnemy::Init(Vector3 position) 
 {
-	
-	if (m_magicInfluence.IsFrozen()) 
-	{
-		m_modelRender.SetAnimationSpeed(0.0f);
-	}
-	else 
-	{
-		m_modelRender.SetAnimationSpeed(1.0f);
-	}
-	
-	/**死んだらこの関数の中を通って切り上げ*/
-	if (!m_isAlive) {
-		CountDownDie();
-
-		return;
-	}
-
-	MoveAction();
-
-	//毎フレーム魔法にあったっているかをとっている
-	CheckHitMagic("magic");
-
-	//プレイヤーが渡されていなかったら動かない
-	if (m_player == nullptr) {
-		return;
-	}
-
-	if (m_magicInfluence.IsFrozen()) {
-		UpdateHpBar();
-
-		return;
-	}
-
-	Vector3 diff = m_player->GetPosition() - m_position;
-	diff.y = 0.0f;
-
-	/**プレイヤーの方向を向くかどうかを場合分けしている*/
-	if (diff.Length() < m_enemyStatus.chaseRange)
-	{
-		MoveToTarget(m_player->GetPosition());
-	}
-	else {
-		m_moveSpeed.x = 0.0f;
-		m_moveSpeed.z = 0.0f;
-	}
-
-	if (m_enemyState == 2) 
-	{
-		m_moveSpeed.x = 0.0f;
-		m_moveSpeed.z = 0.0f;
-	}
-
-
-	float deltaTime = g_gameTime->GetFrameDeltaTime();
-
-	m_nextAttackLimit -= deltaTime;
-
-	if (diff.Length() <= m_enemyStatus.attackRange && m_nextAttackLimit <= 0.0f) {
-		ReadyMagic();
-		m_nextAttackLimit = m_enemyStatus.attackInterval;
-	}
-
-	CountDownMagicShot();
-
-	if (m_isChase) {
-		//頭の上の HP バーを表示し動かす
-		UpdateHpBar();
-
-		/**敵が何をしているかを見ている。
-		敵がplayerを見つけているかどうかを見ている*/
-		m_isChase = false;
-	}
-	else
-	{
-		/**こっちの判定の変数はHPバーを実装するかどうかを見ている。
-		そしてこいつがあるかないかでDrawを管理しているから敵がチェイスじゃないときに表示を切っている*/
-		m_isHpBarVisible = false;
-	}
-
-	ManageEnemyState();
-
-	PlayAnimation();
-
+	IEnemy::Init(position, ICE_ENEMY_STATUS);
 }
-

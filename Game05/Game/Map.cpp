@@ -34,31 +34,31 @@ constexpr const char* MAZE_MAP[] = {
 		"#.#.#.#.#.#.###############.#.#",
 		"#.#...#.#...#...#.......O.#...#",
 		"#.#####.#####.#.#.#####.#.###.#",
-		"#.#...#.#...#.#.#.#.....#E..#.#",
+		"#.#...#.#...#.#.#.#.....#f..#.#",
 		"#.#.#.#.#.#.#.#.#.#.#####.#.#.#",
 		"#.#.#T#...#...#...#.....#.#.#.#",
 		"#.#.###########.#######.#.#.#.#",
-		"#.#..E..#.....#T#.......#.#.#.#",
+		"#.#..f..#.....#T#.......#.#.#.#",
 		"#.###.###.###.###.#####O#.#.#.#",
 		"#.....#...#.#.....#....T#.#.#.#",
 		"#######.###.#########.###.#.#.#",
 		"#.....#...#.....#.....#.....#.#",
 		"#.###.#.#.###.#.#.###O#.###.#.#",
-		"#.#.#.#.#.O..E#...#...#...#...#",
+		"#.#.#.#.#.O..f#...#...#...#...#",
 		"#.#.#.###.#.#.#####.#.###.#####",
 		"#.#.......#.#.#...#.#...#.....#",
 		"#.#.#######.#.#.#.#.#.#######.#",
-		"#..E#F#.....#.#.#.#.#.......#.#",
+		"#..f#F#.....#.#.#.#.#.......#.#",
 		"###.#.#.###.###.#.#.###.#.#.#.#",
 		"#...#.#...#.....#...#...#.#.#.#",
 		"#.###.###.#O#########.###.#.#.#",
 		"#.#.....#.#...#.......#...#T#.#",
 		"#.###.###.#.###.###.###.#####.#",
-		"#...#.....#....E..#.#...#...#.#",
+		"#...#.....#....f..#.#...#...#.#",
 		"#.#.#.###########.#.#.###.#.#.#",
 		"#.#.#.#.......#...#.#.....#.#.#",
 		"#.#.#.###.###.#####.#######.#.#",
-		"#.........#...............#...#",
+		"#....i....#...............#...#",
 		"###.###########################",
 };
 
@@ -299,29 +299,76 @@ bool Map::Start()
 				tc->SetRotation(chestRotation);
 				tc->SetTorch();
 			}
-			if (mapText == 'E') 
-			{
-				FireEnemy* fireEnemy = NewGO<FireEnemy>(0, "fireEnemy");
-				GOHandle<FireEnemy> fireEnemyHandle;
-				fireEnemyHandle.Reset(fireEnemy);
-				m_enemies.push_back(fireEnemyHandle);
-				fireEnemy->Init(GetCellPosition(row, column));
-				fireEnemy->SetPlayer(m_player);
+			
+			/**迷路の文字から敵の種類を調べて、敵のマスなら敵を作る*/
+			const EnEnemyType enemyType = GetEnemyType(mapText);
 
-				//敵は MagicManager を知らないので、Map が数値を取り出してコピーを渡す（C2）
-				fireEnemy->SetMagicStatusAndPath(
-					m_magicManager->GetBaseStatus(EnMagicType::Fire),
-					m_magicManager->GetModelPath(EnMagicType::Fire)
-				);
-
-				//壁の判定のために Map 自身を渡す
-				fireEnemy->SetMap(this);
+			if (enemyType!=EnEnemyType::None) {
+				CreateEnemy(enemyType, GetCellPosition(row, column));
 			}
+			
 		
 		}
 	}
 	return true;
 }
+
+EnEnemyType Map::GetEnemyType(char mapText)const 
+{
+	switch (mapText) 
+	{
+	case 'f':
+		return EnEnemyType::Fire;
+	case 'i':
+		return EnEnemyType::Ice;
+	default:
+		return EnEnemyType::None;
+	}
+}
+
+void Map::CreateEnemy(EnEnemyType enemyType, const Vector3& position) 
+{
+	IEnemy* enemy = nullptr;
+
+	switch (enemyType) 
+	{
+		case EnEnemyType::Fire:
+		{
+			FireEnemy* fireEnemy = NewGO<FireEnemy>(0, "fireEnemy");
+			fireEnemy->Init(position);
+			enemy = fireEnemy;
+			break;
+		}
+		case EnEnemyType::Ice:
+		{
+			IceEnemy* iceEnemy = NewGO<IceEnemy>(0, "iceEnemy");
+			iceEnemy->Init(position);
+			enemy = iceEnemy;
+			break;
+		}
+	}
+
+	/**ここから下全敵共通*/
+	if (enemy == nullptr) {
+		return;
+	}
+
+	GOHandle<IEnemy> enemyHandle;
+	enemyHandle.Reset(enemy);
+	m_enemies.push_back(enemyHandle);
+	enemy->SetPlayer(m_player);
+
+	//敵は MagicManager を知らないので、Map が数値を取り出してコピーを渡す（C2）
+	enemy->SetMagicStatusAndPath(
+		m_magicManager->GetBaseStatus(enemy->GetEnemyMagic()),
+		m_magicManager->GetModelPath(enemy->GetEnemyMagic())
+	);
+
+	//壁の判定のために Map 自身を渡す
+	enemy->SetMap(this);
+
+}
+
 
 bool Map::IsWallAndCheckPosition(const Vector3& position)const
 {
@@ -346,7 +393,7 @@ Map::~Map()
 	/**MAPが置いた敵を消す*/
 	for (int i = 0;i < m_enemies.size();i++) 
 	{
-		FireEnemy* enemy = m_enemies[i].Get();
+		IEnemy* enemy = m_enemies[i].Get();
 		if (enemy != nullptr) {
 			DeleteGO(enemy);
 		}

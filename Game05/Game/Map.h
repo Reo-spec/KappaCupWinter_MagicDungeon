@@ -1,4 +1,6 @@
 ﻿#pragma once
+#include "EnemyType.h"
+
 
 /**宝箱に渡すためだけに使う*/
 class MagicManager;
@@ -6,7 +8,7 @@ class MagicManager;
 class Player;
 
 /**消すときに使う*/
-class FireEnemy;
+class IEnemy;
 class TreasureChest;
 
 class Map :public IGameObject
@@ -51,6 +53,12 @@ private:
 	//行と列をもらって座標を返す関数
 	Vector3 GetCellPosition(int row, int column)const;
 
+	/**迷路の文字から、敵の種類を取って返す、何もなかったらNoneを返す*/
+	EnEnemyType GetEnemyType(char mapText)const;
+
+	/**種類と位置を受け取ってリストにいれる　そして敵を作る*/
+	void CreateEnemy(EnEnemyType enemyType, const Vector3& position);
+
 	//壁の位置を配列で持つ
 	std::vector<Vector3>m_wallPosition;
 	std::vector<Quaternion>m_wallRotation;
@@ -65,12 +73,13 @@ private:
 
 
 	/**Map が置いた敵（Map が消えるときに一緒に消す）*/
-	std::vector<GOHandle<FireEnemy>>m_enemies;
+	std::vector<GOHandle<IEnemy>>m_enemies;
 
 	/**Map が置いた宝箱（Map が消えるときに一緒に消す）*/
 	std::vector<GOHandle<TreasureChest>>m_treasureChest;
 
 	/**敵に渡すためのPlayer(Map自身は使わない)*/
 	Player* m_player = nullptr;
+
 };
 
