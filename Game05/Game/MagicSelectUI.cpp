@@ -27,6 +27,8 @@ bool MagicSelectUI::Start()
 	m_magicIconSprites[static_cast<int>(EnMagicType::Fire)].Init("Assets/MagicIcon/FireIcon_circle.dds", 64.0f, 64.0f);
 
 	m_magicIconSprites[static_cast<int>(EnMagicType::Ice)].Init("Assets/MagicIcon/Ice_circle.dds", 64.0f, 64.0f);
+
+	m_magicIconSprites[static_cast<int>(EnMagicType::Thunder)].Init("Assets/MagicIcon/Thunder_circle.dds", 64.0f, 64.0f);
 	
 	return true;
 

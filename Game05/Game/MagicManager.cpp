@@ -50,6 +50,16 @@ MagicManager::MagicManager()
 	m_baseStatus[static_cast<int>(EnMagicType::Ice)].m_maxLifeTime = 3.0f;
 	m_baseStatus[static_cast<int>(EnMagicType::Ice)].m_attackValue = 45;
 
+	//TODO(仕様未定)
+	m_modelPath[static_cast<int>(EnMagicType::Thunder)] = nullptr;
+	m_effectPath[static_cast<int>(EnMagicType::Thunder)] = u"Assets/effect/thunderMagic.efk";
+	m_hitEffectPath[static_cast<int>(EnMagicType::Thunder)] = u"Assets/effect/thunderHit.efk";
+	m_baseStatus[static_cast<int>(EnMagicType::Thunder)].m_magicType = EnMagicType::Thunder;
+	m_baseStatus[static_cast<int>(EnMagicType::Thunder)].m_moveSpeed = 900.0f;
+	m_baseStatus[static_cast<int>(EnMagicType::Thunder)].m_maxCoolDown = 1.5f;
+	m_baseStatus[static_cast<int>(EnMagicType::Thunder)].m_maxLifeTime = 3.0f;
+	m_baseStatus[static_cast<int>(EnMagicType::Thunder)].m_attackValue = 45;
+
 	for (int i = 0;i < static_cast<int>(EnMagicType::Max);i++) {
 		const EnMagicType magicType = static_cast<EnMagicType>(i);
 		if (m_effectPath[i] != nullptr) {

@@ -8,6 +8,7 @@ enum class EnMagicType : uint8_t
 	Stone,
 	Fire,
 	Ice,
+	Thunder,
 	Max,
 	None
 };
