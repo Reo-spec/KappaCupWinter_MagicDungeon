@@ -101,7 +101,7 @@ void Player::Move()
 	{
 		moveSpeed = PLAYER_ATTACK_MOVE_SPEED;
 	}
-	else if (g_pad[0]->IsPress(enButtonB))
+	else if (g_pad[0]->IsPress(enButtonLB3))
 	{
 		moveSpeed *= 2.0f;
 	}
@@ -141,7 +141,7 @@ void Player::ManageState()
 		playerState = 1;
 
 		//ダッシュをする(ステート3)
-		if (g_pad[0]->IsPress(enButtonB))
+		if (g_pad[0]->IsPress(enButtonLB3))
 		{
 			playerState = 3;
 		}
