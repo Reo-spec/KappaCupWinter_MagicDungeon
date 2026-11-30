@@ -3,6 +3,15 @@
 #include "Magic.h"
 #include "MagicManager.h"
 
+/**普段のプレイヤーの移動速度*/
+static constexpr float PLAYER_MOVE_SPEED = 240.0f;//TODO(仕様未定)
+static constexpr float PLAYER_ATTACK_MOVE_SPEED = 220.0f;//TODO(仕様未定)
+/**撃つという状態の時間を書いているTIME*/
+static constexpr float PLAYER_ATTACK_STATE_TIME = 0.73f;//TODO(仕様未定)
+
+/**魔法を撃つ時、正面に向く時の回転のイージング*/
+static constexpr float PLAYER_ATTACK_TURN_RATE = 0.2f;//TODO(仕様未定)
+
 /**playerが1回目に凍る時間の長さ*/
 static constexpr float PLAYER_BASE_FROZEN_TIME = 1.0f;//TODO(仕様未定)
 
@@ -86,12 +95,15 @@ void Player::UpdateAction() {
 
 void Player::Move() 
 {
-	//ダッシュ用の関数
-	float dashMagnification = 1.0f;
+	float moveSpeed = PLAYER_MOVE_SPEED;
 
-	if (g_pad[0]->IsPress(enButtonB))
+	if (playerState == 2)
 	{
-		dashMagnification *= 2.0f;
+		moveSpeed = PLAYER_ATTACK_MOVE_SPEED;
+	}
+	else if (g_pad[0]->IsPress(enButtonB))
+	{
+		moveSpeed *= 2.0f;
 	}
 
 	//xzの移動速度を0.0fにする。
@@ -104,7 +116,7 @@ void Player::Move()
 	stickL.y = g_pad[0]->GetLStickYF();
 
 	//移動速度にスティックの入力量を加算する。
-	m_moveSpeed += GetCameraDirection(g_pad[0]->GetLStickXF(), g_pad[0]->GetLStickYF()) * 240.0f * dashMagnification;
+	m_moveSpeed += GetCameraDirection(g_pad[0]->GetLStickXF(), g_pad[0]->GetLStickYF()) * moveSpeed;
 
 	MoveAction();
 
@@ -116,8 +128,9 @@ void Player::ManageState()
 	//魔法を撃つステートになっているか？
 	//Returnで切り返しても問題ない
 	//理由としてはちゃんと順番を守ってコードを書けば問題ないから
-	if (playerState == 2 && m_modelRender.IsPlayingAnimation())
+	if (playerState == 2 && m_attackStateTimer > 0.0f)
 	{
+		m_attackStateTimer -= g_gameTime->GetFrameDeltaTime();
 		return;
 	}
 
@@ -163,7 +176,14 @@ void Player::PlayAnimation()
 		break;
 		//プレイヤーステートが2(魔法を打つ)だったら。
 	case 2:
-		m_modelRender.PlayAnimation(enAnimationClip_Attack);
+		if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f)
+		{
+			m_modelRender.PlayAnimation(enAnimationClip_MoveAttack);
+		}
+		else
+		{
+			m_modelRender.PlayAnimation(enAnimationClip_Attack);
+		}
 		break;
 	case 3:
 		m_modelRender.PlayAnimation(enAnimationClip_Run);
@@ -204,14 +224,24 @@ Vector3 Player::GetCameraDirection(float stickX,float stickY)
 
 void Player::Rotation() 
 {
+	//撃っている最中はカメラの向きを向く
+	if (playerState == 2)
+	{
+		/**Rotationを新しく作って、ラープを使って滑らかにした*/
+		Quaternion targetRotation;
+		targetRotation.SetRotationYFromDirectionXZ(CalcMagicDirection());
+		m_rotation.Slerp(PLAYER_ATTACK_TURN_RATE, m_rotation, targetRotation);
+		m_modelRender.SetRotation(m_rotation);
+		return;
+	}
 	//xかzの移動速度があったら(スティックの入力があったら)。
-		if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f)
-		{
-			//キャラクターの方向を変える。
-			m_rotation.SetRotationYFromDirectionXZ(m_moveSpeed);
-			//回転を伝える。
-			m_modelRender.SetRotation(m_rotation);
-		}
+	if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f)
+	{
+		//キャラクターの方向を変える。
+		m_rotation.SetRotationYFromDirectionXZ(m_moveSpeed);
+		//回転を伝える。
+		m_modelRender.SetRotation(m_rotation);
+	}
 }
 
 void Player::ShotMagic()
@@ -257,21 +287,15 @@ void Player::ShotMagic()
 		m_magicManager->UseMagic(currentMagic);
 		magic->SetPositionAndDirection(magicPos, magicDir);
 
-		//ステート2(魔法を打つ)に変更
 		playerState = 2;
+		m_attackStateTimer = PLAYER_ATTACK_STATE_TIME;
 	}
 }
 
 Vector3 Player::CalcMagicDirection() 
 {
-	Vector3 dir = GetCameraDirection(g_pad[0]->GetLStickXF(), g_pad[0]->GetLStickYF());
-	//LengthについているSqは長さの二乗をしている
-	if (dir.LengthSq() < 0.001f) 
-	{
-		dir = Vector3::AxisZ;
-		m_rotation.Apply(dir);
-	}
-
+	Vector3 dir = g_camera3D->GetForward();
+	dir.y = 0.0f;
 	dir.Normalize();   
 	return dir;
 }

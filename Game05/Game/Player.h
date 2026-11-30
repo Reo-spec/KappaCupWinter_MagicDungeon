@@ -40,6 +40,9 @@ private:
 	//移動用の向き参照(回転回避にも使用)
 	Vector3 GetCameraDirection(float stickX, float stickY);
 
+	/**撃つステートを続ける残り時間*/
+	float m_attackStateTimer = 0.0f;
+
 	enum EnAnimationClip {		//アニメーション。
 		enAnimationClip_Idle,
 		enAnimationClip_Walk,
