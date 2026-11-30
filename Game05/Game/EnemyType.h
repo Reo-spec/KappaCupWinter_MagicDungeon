@@ -5,6 +5,7 @@ enum class EnEnemyType :uint8_t
 {
 	Fire,
 	Ice,
+	Thunder,
 	Max,
 	None
 };

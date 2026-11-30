@@ -58,7 +58,7 @@ constexpr const char* MAZE_MAP[] = {
 		"#.#.#.###########.#.#.###.#.#.#",
 		"#.#.#.#f..f.f.#...#.#.....#.#.#",
 		"#.#.#.###.###.#####.#######.#.#",
-		"#.........#..............I#...#",
+		"#.....t...#..............I#...#",
 		"###.###########################",
 };
 
@@ -333,6 +333,8 @@ EnEnemyType Map::GetEnemyType(char mapText)const
 		return EnEnemyType::Fire;
 	case 'i':
 		return EnEnemyType::Ice;
+	case 't':
+		return EnEnemyType::Thunder;
 	default:
 		return EnEnemyType::None;
 	}
@@ -356,6 +358,13 @@ void Map::CreateEnemy(EnEnemyType enemyType, const Vector3& position)
 			IceEnemy* iceEnemy = NewGO<IceEnemy>(0, "iceEnemy");
 			iceEnemy->Init(position);
 			enemy = iceEnemy;
+			break;
+		}
+		case EnEnemyType::Thunder:
+		{
+			ThunderEnemy* thunderEnemy = NewGO<ThunderEnemy>(0, "thunderEnemy");
+			thunderEnemy->Init(position);
+			enemy = thunderEnemy;
 			break;
 		}
 	}

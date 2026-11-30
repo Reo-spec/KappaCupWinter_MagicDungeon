@@ -38,12 +38,13 @@ static constexpr EnemyStatus FIRE_ENEMY_STATUS =
 	120.0f,// TODO(仕様未定)
 	"Assets/modelData/fireSlimeAnim.tkm",
 	3.0f,//TODO(仕様未定)
-	500.0f,//TODO(仕様未定)
-	600.0f,//TODO(仕様未定)
+	1000.0f,//TODO(仕様未定)
+	1200.0f,//TODO(仕様未定)
 	{ "Assets/animData/fireSlime_idle.tka",/**animationPathを渡している*/
 	"Assets/animData/fireSlime_move.tka",
 	"Assets/animData/fireSlime_attack.tka",
-	"Assets/animData/fireSlime_die.tka" }
+	"Assets/animData/fireSlime_die.tka" },
+	115.0f
 };
 
 static constexpr EnemyStatus ICE_ENEMY_STATUS =
@@ -53,12 +54,29 @@ static constexpr EnemyStatus ICE_ENEMY_STATUS =
 	130.0f,//TODO(仕様未定)
 	"Assets/modelData/iceGoblinAnim.tkm",
 	2.0f,//TODO(仕様未定)
-	600.0f,//TODO(仕様未定)
-	700.0f,//TODO(仕様未定)
+	1000.0f,//TODO(仕様未定)
+	1250.0f,//TODO(仕様未定)
 	{ "Assets/animData/iceGoblin_idle.tka",
 	"Assets/animData/iceGoblin_move.tka",
 	"Assets/animData/iceGoblin_attack.tka",
-	"Assets/animData/iceGoblin_die.tka", }
+	"Assets/animData/iceGoblin_die.tka", },
+	120
+};
+
+static constexpr EnemyStatus THUNDER_ENEMY_STATUS =
+{
+	EnMagicType::Thunder,
+	400,//TODO(仕様未定)
+	90.0f,//TODO(仕様未定)
+	"Assets/modelData/thunderGolemAnim.tkm",
+	3.0f,//TODO(仕様未定)
+	1000.0f,//TODO(仕様未定)
+	1250.0f,//TODO(仕様未定)
+	{ "Assets/animData/thunderGolem_idle.tka",
+	"Assets/animData/thunderGolem_move.tka",
+	"Assets/animData/thunderGolem_attack.tka",
+	"Assets/animData/thunderGolem_die.tka", },
+	190
 };
 
 void IEnemy::Init(Vector3 position,const EnemyStatus&status)
@@ -202,7 +220,7 @@ void IEnemy::UpdateHpBar()
 
 	/**頭の上の「世界の座標」*/
 	Vector3 headPosition = m_position;
-	headPosition.y += ENEMY_HP_BAR_OFFSET_Y;
+	headPosition.y += m_enemyStatus.hight;
 
 	Vector3 headDirection = headPosition - g_camera3D->GetPosition();
 
@@ -450,4 +468,9 @@ void FireEnemy::Init(Vector3 position)
 void IceEnemy::Init(Vector3 position) 
 {
 	IEnemy::Init(position, ICE_ENEMY_STATUS);
+}
+
+void ThunderEnemy::Init(Vector3 position)
+{
+	IEnemy::Init(position, THUNDER_ENEMY_STATUS);
 }

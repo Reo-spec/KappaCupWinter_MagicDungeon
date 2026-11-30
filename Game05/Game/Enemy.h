@@ -29,7 +29,8 @@ struct EnemyStatus
 	float chaseRange = 0.0f;
 	/**animationのパスをいれる*/
 	const char* animationPath[enEnemyAnimationClip_Num]{};
-	
+	float hight = 0.0f;
+
 };
 
 /**
@@ -144,7 +145,13 @@ public:
 	void Init(Vector3 position);
 };
 
-class IceEnemy :public IEnemy 
+class IceEnemy :public IEnemy
+{
+public:
+	void Init(Vector3 position);
+};
+
+class ThunderEnemy :public IEnemy
 {
 public:
 	void Init(Vector3 position);
