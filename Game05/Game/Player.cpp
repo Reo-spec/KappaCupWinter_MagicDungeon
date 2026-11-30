@@ -21,6 +21,8 @@ Player::Player() {
 	animationClips[enAnimationClip_Damage].SetLoopFlag(false);
 	animationClips[enAnimationClip_Die].Load("Assets/animData/wizard_die.tka");
 	animationClips[enAnimationClip_Die].SetLoopFlag(false);
+	animationClips[enAnimationClip_MoveAttack].Load("Assets/animData/wizard_walk_attack.tka");
+	animationClips[enAnimationClip_MoveAttack].SetLoopFlag(true);
 
 	//ユニティちゃんのモデルを読み込む。
 	m_modelRender.Init("Assets/modelData/wizard.tkm", animationClips, enAnimationClip_Num, enModelUpAxisZ);
@@ -43,6 +45,19 @@ Player::~Player()
 }
 
 void Player::UpdateAction() {
+	
+	if (m_magicInfluence.IsFrozen()) 
+	{
+		m_modelRender.SetAnimationSpeed(0.0f);
+		CheckHitMagic("enemyMagic");
+		return;
+	}
+	else
+	{
+		m_modelRender.SetAnimationSpeed(1.0f);
+	}
+	
+	
 	//移動処理。
 	Move();
 

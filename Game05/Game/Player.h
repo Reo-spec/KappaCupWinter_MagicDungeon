@@ -47,6 +47,7 @@ private:
 		enAnimationClip_Attack,
 		enAnimationClip_Damage,
 		enAnimationClip_Die,
+		enAnimationClip_MoveAttack,
 		enAnimationClip_Num,
 	};
 	AnimationClip animationClips[enAnimationClip_Num];		//アニメーションクリップ。
