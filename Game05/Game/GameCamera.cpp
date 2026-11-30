@@ -5,6 +5,9 @@
 /**１フレームでこれより動いたらワープしたとみなす位置*/
 static constexpr float WARP_DISTANCE = 1000.0f;//TODO(仕様未定)
 
+static constexpr float CAMERA_MIN_DIRECTION_Y = -0.18f;//TODO(仕様未定)
+static constexpr float CAMERA_MAX_DIRECTION_Y = 0.9f;//TODO(仕様未定)
+
 GameCamera::GameCamera()
 {
 }
@@ -63,13 +66,17 @@ void GameCamera::Update()
 	float y = g_pad[0]->GetRStickYF();
 	//Y軸周りの回転
 	Quaternion qRot;
-	qRot.SetRotationDeg(Vector3::AxisY, 1.3f * x);
+	qRot.SetRotationDeg(Vector3::AxisY, 3.0f * x);
 	qRot.Apply(m_toCameraPos);
+
+	/**左右の入力の向きを覚える*/
+	Vector3 toCameraPosAfterY = m_toCameraPos;
+
 	//X軸周りの回転。
 	Vector3 axisX;
 	axisX.Cross(Vector3::AxisY, m_toCameraPos);
 	axisX.Normalize();
-	qRot.SetRotationDeg(axisX, 1.3f * y);
+	qRot.SetRotationDeg(axisX, 3.0f * y);
 	qRot.Apply(m_toCameraPos);
 	//カメラの回転の上限をチェックする。
 	//注視点から視点までのベクトルを正規化する。
@@ -77,13 +84,13 @@ void GameCamera::Update()
 	//大きさが１になるということは、ベクトルから強さがなくなり、方向のみの情報となるということ。
 	Vector3 toPosDir = m_toCameraPos;
 	toPosDir.Normalize();
-	if (toPosDir.y < -0.3f) {
-		//カメラが上向きすぎ。
-		m_toCameraPos = toCameraPosOld;
-	}
-	else if (toPosDir.y > 0.9f) {
+	if (toPosDir.y < CAMERA_MIN_DIRECTION_Y) {
 		//カメラが下向きすぎ。
-		m_toCameraPos = toCameraPosOld;
+		m_toCameraPos = toCameraPosAfterY;
+	}
+	else if (toPosDir.y > CAMERA_MAX_DIRECTION_Y) {
+		//カメラが上向きすぎ。
+		m_toCameraPos = toCameraPosAfterY;
 	}
 
 	//視点を計算する。
