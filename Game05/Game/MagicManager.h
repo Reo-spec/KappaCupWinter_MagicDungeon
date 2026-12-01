@@ -26,7 +26,6 @@ public:
 	/**UIに今選んでるスロットの番号を渡している*/
 	int GetSelectedSlot()const { return m_selectedSlot; }
 
-	/**セッター*/
 	void SetSelectedSlot(int selectedSlot) { m_selectedSlot = selectedSlot; }
 
 	/**魔法の残りのクールダウンを減らす*/
@@ -38,6 +37,8 @@ public:
 	/**魔法を使っているかどうかの判定*/
 	void UseMagic(EnMagicType magicType);
 
+	void SelectNowMagic(const EnMagicType magicType);
+
 private:
 	/**手に入れた魔法を全て覚えておくための一覧*/
 	std::vector<EnMagicType> m_magicTypes;
@@ -48,7 +49,6 @@ private:
 	/**魔法ごとの基本ステータスを箱に格納物*/
 	AttackMagicStatus m_baseStatus[static_cast<int>(EnMagicType::Max)];
 
-	/**魔法の種類ごとのModelPath*/
 	const char* m_modelPath[static_cast<int>(EnMagicType::Max)];
 
 	/**魔法のエフェクトごとのパスを渡している
@@ -57,7 +57,6 @@ private:
 	const char16_t* m_hitEffectPath[static_cast<int>(EnMagicType::Max)];
 
 
-	/**魔法の種類ごとのクールダウン*/
 	float m_coolDownTimer[static_cast<int>(EnMagicType::Max)] ;
 
 	/**現在設定しているSlotを記憶している*/

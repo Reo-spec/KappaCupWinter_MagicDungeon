@@ -79,4 +79,36 @@ void DebugMagicPanel::Draw()
 		const char* selectMark = (i == m_magicManager->GetSelectedSlot()) ? "<" : "";
 		ImGui::Text("slot%d : %s %s", i, slotName, selectMark);
 	}
+
+	ImGui::Separator();
+
+	//入れ替えの確認：今選んでいるスロットを変える
+	ImGui::Text("Select slot");
+	for (int i = 0; i < 3; i++)
+	{
+		char buttonName[32];
+		sprintf_s(buttonName, "slot%d", i);
+		ImGui::SameLine();
+		if (ImGui::Button(buttonName))
+		{
+			m_magicManager->SetSelectedSlot(i);
+		}
+	}
+
+	//入れ替えの確認：持っている魔法だけボタンを出し、押したら SelectNowMagic を呼ぶ
+	ImGui::Text("SelectNowMagic");
+	for (int i = 0; i < static_cast<int>(EnMagicType::Max); i++)
+	{
+		EnMagicType magicType = static_cast<EnMagicType>(i);
+		if (m_magicManager->CountMagic(magicType) > 0)
+		{
+			char buttonName[32];
+			sprintf_s(buttonName, "%s##swap", magicNames[i]);
+			ImGui::SameLine();
+			if (ImGui::Button(buttonName))
+			{
+				m_magicManager->SelectNowMagic(magicType);
+			}
+		}
+	}
 }

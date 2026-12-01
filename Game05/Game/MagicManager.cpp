@@ -1,6 +1,8 @@
 ﻿#include "stdafx.h"
 #include "MagicManager.h"
 
+static constexpr int NOT_FOUND_SLOT = -1;
+
 MagicManager::MagicManager() 
 {
 	
@@ -89,6 +91,31 @@ void MagicManager::AddMagic(EnMagicType magicType)
 		}
 	}
 
+}
+
+void MagicManager::SelectNowMagic(const EnMagicType magicType)
+{
+	int foundSlot = NOT_FOUND_SLOT;
+
+	for (int i = 0;i < 3;i++)
+	{
+		if (m_magicSlot[i] == magicType)
+		{
+			foundSlot = i;
+			break;
+		}
+	}
+
+	if (foundSlot != NOT_FOUND_SLOT) 
+	{
+		const EnMagicType tempMagic = m_magicSlot[m_selectedSlot];
+		m_magicSlot[m_selectedSlot] = m_magicSlot[foundSlot];
+		m_magicSlot[foundSlot] = tempMagic;
+	}
+	else 
+	{
+		m_magicSlot[m_selectedSlot] = magicType;
+	}
 }
 
 void MagicManager::CoolDownLimit() 
