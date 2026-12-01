@@ -30,17 +30,17 @@ static const Vector3  MAZE_CORNER_POSITION = Vector3(-11.5f * CELL_SIZE, 0.0f, 3
 //2次元配列だと制限が多いらしい
 constexpr const char* MAZE_MAP[] = {
 		"#################G#############",
-		"#...#.....#............i....#T#",
+		"#...#.....#............i....#C#",
 		"#.#.#.#.#.#.###############.#.#",
 		"#.#...#.#...#...#.......O.#...#",
 		"#.#####.#####.#.#.#####.#.###.#",
 		"#.#...#.#...#.#.#.#.....#f..#.#",
 		"#.#.#.#.#.#.#.#.#.#.#####.#.#.#",
-		"#.#.#T#...#...#...#.....#.#.#.#",
+		"#.#.#C#...#...#...#.....#.#.#.#",
 		"#.#.###########.#######.#.#.#.#",
-		"#.#..f..#.....#T#.......#.#.#.#",
+		"#.#..f..#.....#C#.......#.#.#.#",
 		"#.###.###.###.###.#####O#.#.#.#",
-		"#i....#...#.#.i...#....T#.#.#.#",
+		"#i....#...#.#.i...#....C#.#.#.#",
 		"#######.###.#########.###.#.#.#",
 		"#.....#...#.....#.....#.....#.#",
 		"#.###.#.#.###.#.#.###O#.###.#.#",
@@ -298,6 +298,17 @@ bool Map::Start()
 				tc->SetPosition(GetCellPosition(row, column));
 				tc->SetRotation(chestRotation);
 				tc->SetContents(EnMagicType::Ice);
+				tc->SetMagicManager(m_magicManager);
+			}
+			if (mapText == 'T')
+			{
+				TreasureChest* tc = NewGO<TreasureChest>(0, "treasureChest");
+				GOHandle<TreasureChest> chestHandle;
+				chestHandle.Reset(tc);
+				m_treasureChest.push_back(chestHandle);
+				tc->SetPosition(GetCellPosition(row, column));
+				tc->SetRotation(chestRotation);
+				tc->SetContents(EnMagicType::Thunder);
 				tc->SetMagicManager(m_magicManager);
 			}
 			if (mapText == 'L')
