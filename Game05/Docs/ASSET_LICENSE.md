@@ -72,7 +72,7 @@
 - 対象：`Game05/Game/Assets/modelData/thunderGolemAnim.tkm`、`thunderGolemAnim.tks`、`thunderGolem.dds`、`Game05/Game/Assets/animData/thunderGolem_idle.tka`、`thunderGolem_move.tka`、`thunderGolem_attack.tka`、`thunderGolem_die.tka`
 - 元のモデル：Meshy（https://www.meshy.ai/）の AI で生成（無料プラン、2026-12-01）。著作権者は Meshy
 - ライセンス：Creative Commons Attribution 4.0 International（CC BY 4.0） https://creativecommons.org/licenses/by/4.0/
-- 改変：面の数を減らした（160,460 → 9,588 面）、UV を付けた、テクスチャを描いた（レンガ・目地・金属の板・のぞき穴・目、2026-12-01 にツタと葉を足した）、こぶしと太ももをつないでいた面を消して穴をふさいだ、骨（20本）とアニメーション（Idle・Move・Attack・Die）を付けた、k2Engine の形式（tkm・tks・tka・dds）に変換した。改変は Claude Code（Anthropic）が Blender のスクリプトで行った
+- 改変：面の数を減らした（160,460 → 9,588 面）、UV を付けた、テクスチャを描いた（レンガ・目地・金属の板・のぞき穴・目、2026-12-01 にツタと葉を足した）、こぶしと太ももをつないでいた面を消して穴をふさいだ、骨（20本）とアニメーション（Idle・Move・Attack・Die）を付けた、k2Engine の形式（tkm・tks・tka・dds）に変換した。2026-12-01 に、やられで体がレンガのかたまりに分かれて飛び散るよう、形を切り分けて厚みを付け、かたまりごとの骨を足した（2026-12-02 に、重かったのでかたまり 49→13 個・骨 221→70 本に減らした）。改変は Claude Code（Anthropic）が Blender のスクリプトで行った
 - 無保証：CC BY 4.0 のとおり、元の素材は無保証で提供されている
 
 ### 炎の敵のモデル（fireSlime）
