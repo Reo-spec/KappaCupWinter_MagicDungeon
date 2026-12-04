@@ -65,6 +65,9 @@ private:
 	/**死んだときに戻る地点*/
 	Vector3 m_startPosition;
 
+	/**走っているか*/
+	bool m_isRun = false;
+
 	MagicManager* m_magicManager = nullptr;
 	const Map* m_map = nullptr;
 

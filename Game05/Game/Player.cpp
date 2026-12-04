@@ -118,11 +118,21 @@ void Player::Move()
 {
 	float moveSpeed = PLAYER_MOVE_SPEED;
 
+	if (g_pad[0]->IsTrigger(enButtonLB3)) 
+	{
+		m_isRun = true;
+	}
+
+	if (fabsf(g_pad[0]->GetLStickXF()) < 0.001f&& fabsf(g_pad[0]->GetLStickYF()) < 0.001f)
+	{
+		m_isRun = false;
+	}
+
 	if (playerState == 2)
 	{
 		moveSpeed = PLAYER_ATTACK_MOVE_SPEED;
 	}
-	else if (g_pad[0]->IsPress(enButtonLB3))
+	else if (m_isRun)
 	{
 		moveSpeed *= 2.0f;
 	}
@@ -162,7 +172,7 @@ void Player::ManageState()
 		playerState = 1;
 
 		//ダッシュをする(ステート3)
-		if (g_pad[0]->IsPress(enButtonLB3))
+		if (m_isRun)
 		{
 			playerState = 3;
 		}
