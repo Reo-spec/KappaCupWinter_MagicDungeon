@@ -8,16 +8,23 @@
 #include "HpBarUI.h"
 #include "MagicManager.h"
 #include "Clear.h"
+#include "DebugLoadTimePanel.h"
 
 bool Game::Start()
 {
+	g_loadTimePanel.Begin("Game::Start");
 
+
+	g_loadTimePanel.Begin("Map (constructor)");
 	m_map = NewGO<Map>(0, "map");
+	g_loadTimePanel.End("Map (constructor)");
 
 	/**宝箱に魔法を渡すためにMAPを経由している*/
 	m_map->SetMagicManager(&m_magicManager);
 
+	g_loadTimePanel.Begin("  Player (constructor)");
 	m_player = NewGO<Player>(0, "player");
+	g_loadTimePanel.End("  Player (constructor)");
 
 	/**敵を置くときに渡すため、Map に Player を渡す*/
 	m_map->SetPlayer(m_player);
@@ -40,11 +47,17 @@ bool Game::Start()
 	/**デバッグGUI：魔法を持つ・持たないを切り替えるパネル（中身は DebugMagicPanel）*/
 	m_debugMagicPanel.Init(&m_magicManager);
 
+	g_loadTimePanel.End("Game::Start");
+	g_loadTimePanel.Begin("Other Starts (Player, Enemy...)");
+
 	return true;
 }
 
 void Game::Update()
 {
+	g_loadTimePanel.End("Other Starts (Player, Enemy...)");
+	g_loadTimePanel.End("Game load (all)");
+
 	m_magicManager.CoolDownLimit();
 
 	/**プレイヤーがゴールのマスに入ったかどうか*/

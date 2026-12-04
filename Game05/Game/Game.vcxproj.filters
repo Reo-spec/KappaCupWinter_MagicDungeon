@@ -63,6 +63,9 @@
     <ClCompile Include="DebugMagicPanel.cpp">
       <Filter>Debug</Filter>
     </ClCompile>
+    <ClCompile Include="DebugLoadTimePanel.cpp">
+      <Filter>Debug</Filter>
+    </ClCompile>
     <ClCompile Include="MagicManager.cpp">
       <Filter>Magic</Filter>
     </ClCompile>
@@ -118,6 +121,9 @@
       <Filter>Stage</Filter>
     </ClInclude>
     <ClInclude Include="DebugMagicPanel.h">
+      <Filter>Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="DebugLoadTimePanel.h">
       <Filter>Debug</Filter>
     </ClInclude>
     <ClInclude Include="MagicManager.h">

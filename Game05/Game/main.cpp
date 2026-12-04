@@ -6,6 +6,7 @@
 
 #include "Game.h"
 #include "Title.h"
+#include "DebugLoadTimePanel.h"
 
 void ReportLiveObjects()
 {
@@ -26,8 +27,14 @@ void ReportLiveObjects()
 ///////////////////////////////////////////////////////////////////
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, int nCmdShow)
 {
+	g_loadTimePanel.Begin("Boot -> Title");
+
 	//ゲームの初期化。
+	g_loadTimePanel.Begin("InitGame");
 	InitGame(hInstance, hPrevInstance, lpCmdLine, nCmdShow, TEXT("Game"));
+	g_loadTimePanel.End("InitGame");
+
+	g_loadTimePanel.Init();
 	//////////////////////////////////////
 	// ここから初期化を行うコードを記述する。
 	//////////////////////////////////////

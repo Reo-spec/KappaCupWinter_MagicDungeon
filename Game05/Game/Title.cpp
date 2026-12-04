@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Title.h"
 #include "Game.h"
+#include "DebugLoadTimePanel.h"
 
 namespace
 {
@@ -33,6 +34,7 @@ bool Title::Start()
 
 void Title::Update()
 {
+	g_loadTimePanel.End("Boot -> Title");
 
 	if (g_pad[0]->IsTrigger(enButtonA))
 	{
@@ -52,6 +54,7 @@ void Title::Update()
 
 		if (m_pressedTime >= IS_PRESS_TIME)
 		{
+			g_loadTimePanel.Begin("Game load (all)");
 			game = NewGO<Game>(0, "game");
 			DeleteGO(this);
 

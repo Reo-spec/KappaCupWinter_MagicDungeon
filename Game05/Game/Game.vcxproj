@@ -226,6 +226,7 @@
     <ClCompile Include="Bullet.cpp" />
     <ClCompile Include="Character.cpp" />
     <ClCompile Include="Clear.cpp" />
+    <ClCompile Include="DebugLoadTimePanel.cpp" />
     <ClCompile Include="DebugMagicPanel.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="Game.cpp" />
@@ -254,6 +255,7 @@
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="Character.h" />
     <ClInclude Include="Clear.h" />
+    <ClInclude Include="DebugLoadTimePanel.h" />
     <ClInclude Include="DebugMagicPanel.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="EnemyType.h" />

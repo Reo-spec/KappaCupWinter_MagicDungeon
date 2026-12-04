@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "DebugLoadTimePanel.h"
 #include "GameCamera.h"
 #include "Player.h"
 
@@ -21,6 +22,7 @@ GameCamera::~GameCamera()
 
 bool GameCamera::Start()
 {
+	g_loadTimePanel.Begin("  GameCamera::Start");
 	//注視点から視点までのベクトルを設定。
 	m_toCameraPos.Set(0.0f, 125.0f, -250.0f);
 	//プレイヤーのインスタンスを探す。
@@ -42,6 +44,7 @@ bool GameCamera::Start()
 	m_oldTarget = m_player->GetPosition();
 	m_oldTarget.y += 80.0f;
 
+	g_loadTimePanel.End("  GameCamera::Start");
 	return true;
 }
 

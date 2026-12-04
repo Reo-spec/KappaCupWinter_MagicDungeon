@@ -3,6 +3,7 @@
 #include "TreasureChest.h"
 #include "Enemy.h"
 #include "MagicManager.h"
+#include "DebugLoadTimePanel.h"
 
 namespace
 {
@@ -127,10 +128,15 @@ Map::Map()
 {
 	//PhysicsWorld::GetInstance()->EnableDrawDebugWireFrame();
 
+	g_loadTimePanel.Begin("  Map: floor model");
 	m_mapFloorModelRender.Init("Assets/modelData/mazeFloorBumpy.tkm");
+	g_loadTimePanel.End("  Map: floor model");
 
+	g_loadTimePanel.Begin("  Map: ceiling model");
 	m_mapCeilingModelRender.Init("Assets/modelData/mazeCeiling.tkm");
+	g_loadTimePanel.End("  Map: ceiling model");
 
+	g_loadTimePanel.Begin("  Map: wall position loop");
 	Vector3 cellPosition = GetCellPosition(35, 11);
 
 	int mapWallCounter = 0;
@@ -198,10 +204,14 @@ Map::Map()
 		}
 	}
 
+	g_loadTimePanel.End("  Map: wall position loop");
 
 	//引数はもともと7つ
+	g_loadTimePanel.Begin("  Map: wall model");
 	m_mapWallRender.Init("Assets/modelData/dungeonWall.tkm",nullptr,0,enModelUpAxisZ,true,m_wallPosition.size(), false);
+	g_loadTimePanel.End("  Map: wall model");
 
+	g_loadTimePanel.Begin("  Map: wall collision");
 	m_wallCollisionRender.Init("Assets/modelData/dungeonWallCol.tkm");
 
 	for (int i = 0;i < m_wallPosition.size();i++) 
@@ -220,6 +230,7 @@ Map::Map()
 		//中身をコピーして使うからmoveをお使っている
 		m_wallCollision.push_back(std::move(wallCollision));
 	}
+	g_loadTimePanel.End("  Map: wall collision");
 
 	
 	m_mapFloorModelRender.SetPosition(MAZE_CORNER_POSITION);
@@ -228,7 +239,9 @@ Map::Map()
 	m_mapFloorModelRender.Update();
 	m_mapCeilingModelRender.Update();
 
+	g_loadTimePanel.Begin("  Map: floor collision");
 	physicsStaticObject.CreateFromModel(m_mapFloorModelRender.GetModel(), m_mapFloorModelRender.GetModel().GetWorldMatrix());
+	g_loadTimePanel.End("  Map: floor collision");
 
 	K2_LOG("板の枚数:%d\n",mapWallCounter);
 	K2_LOG("座標: x=%f y=%f z=%f\n", cellPosition.x,cellPosition.y,cellPosition.z);
@@ -237,6 +250,7 @@ Map::Map()
 
 bool Map::Start()
 {
+	g_loadTimePanel.Begin("  Map::Start (chest, enemy)");
 
 	for (int row = 0; row < MAZE_ROW_COUNT + START_CORRIDOR_ROW_COUNT; row++)
 	{
@@ -337,6 +351,7 @@ bool Map::Start()
 
 		}
 	}
+	g_loadTimePanel.End("  Map::Start (chest, enemy)");
 	return true;
 }
 
@@ -363,22 +378,28 @@ void Map::CreateEnemy(EnEnemyType enemyType, const Vector3& position)
 	{
 		case EnEnemyType::Fire:
 		{
+			g_loadTimePanel.BeginSum("    Map: Fire enemy");
 			FireEnemy* fireEnemy = NewGO<FireEnemy>(0, "fireEnemy");
 			fireEnemy->Init(position);
+			g_loadTimePanel.EndSum("    Map: Fire enemy");
 			enemy = fireEnemy;
 			break;
 		}
 		case EnEnemyType::Ice:
 		{
+			g_loadTimePanel.BeginSum("    Map: Ice enemy");
 			IceEnemy* iceEnemy = NewGO<IceEnemy>(0, "iceEnemy");
 			iceEnemy->Init(position);
+			g_loadTimePanel.EndSum("    Map: Ice enemy");
 			enemy = iceEnemy;
 			break;
 		}
 		case EnEnemyType::Thunder:
 		{
+			g_loadTimePanel.BeginSum("    Map: Thunder enemy");
 			ThunderEnemy* thunderEnemy = NewGO<ThunderEnemy>(0, "thunderEnemy");
 			thunderEnemy->Init(position);
+			g_loadTimePanel.EndSum("    Map: Thunder enemy");
 			enemy = thunderEnemy;
 			break;
 		}

@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "DebugLoadTimePanel.h"
 #include "TreasureChest.h"
 #include "Player.h"
 #include "MagicManager.h"
@@ -8,6 +9,7 @@ static constexpr float OPEN_DISTANCE = 100.0f;//TODO仕様未定
 
 bool TreasureChest::Start() 
 {
+	g_loadTimePanel.BeginSum("  TreasureChest::Start");
 	m_closeChestRender.Init("Assets/modelData/treasureChest.tkm");
 	m_openChestRender.Init("Assets/modelData/treasureChestOpen.tkm");
 
@@ -35,6 +37,7 @@ bool TreasureChest::Start()
 	//仕方なくFindGOを採用βで変更の可能性もある
 	m_player = FindGO<Player>("player");
 
+	g_loadTimePanel.EndSum("  TreasureChest::Start");
 	return true ;
 }
 

@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Enemy.h"
 #include "Player.h"
+#include "DebugLoadTimePanel.h"
 
 namespace
 {
@@ -85,6 +86,7 @@ void IEnemy::Init(Vector3 position,const EnemyStatus&status)
 	m_enemyStatus = status;
 	m_position = position;
 
+	g_loadTimePanel.BeginSum("      Enemy: animation load");
 	for (int i = 0;i < enEnemyAnimationClip_Num;i++)
 	{
 		m_animationClips[i].Load(m_enemyStatus.animationPath[i]);
@@ -93,16 +95,23 @@ void IEnemy::Init(Vector3 position,const EnemyStatus&status)
 		m_animationClips[enEnemyAnimationClip_Attack].SetLoopFlag(false);
 		m_animationClips[enEnemyAnimationClip_Die].SetLoopFlag(false);
 	}
+	g_loadTimePanel.EndSum("      Enemy: animation load");
 
+	g_loadTimePanel.BeginSum("      Enemy: model");
 	m_modelRender.Init(m_enemyStatus.modelPath,m_animationClips,enEnemyAnimationClip_Num,enModelUpAxisZ);
+	g_loadTimePanel.EndSum("      Enemy: model");
 	m_modelRender.SetPosition(m_position);
+	g_loadTimePanel.BeginSum("      Enemy: character controller");
 	m_characterController.Init(40.0f, 50.0f, position);
+	g_loadTimePanel.EndSum("      Enemy: character controller");
 	m_baseStatus.maxHp = m_enemyStatus.maxHp;
 	m_baseStatus.hp = m_baseStatus.maxHp;
 	/**凍る時間を、魔法の効果のかかりに教える*/
 	m_magicInfluence.SetBaseFrozenTime(ENEMY_BASE_FROZEN_TIME);
 
+	g_loadTimePanel.BeginSum("      Enemy: hp bar");
 	m_hpBar.Init(ENEMY_HP_BAR_WIDTH, ENEMY_HP_BAR_HEIGHT,Vector4(1.0f, 0.0f, 0.0f, 1.0f));
+	g_loadTimePanel.EndSum("      Enemy: hp bar");
 }
 
 void IEnemy::UpdateAction()

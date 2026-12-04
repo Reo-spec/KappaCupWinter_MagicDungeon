@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "DebugLoadTimePanel.h"
 #include "MagicSelectUI.h"
 #include "Magic.h"
 #include "MagicManager.h"
@@ -21,6 +22,7 @@ MagicSelectUI::~MagicSelectUI()
 
 bool MagicSelectUI::Start()
 {
+	g_loadTimePanel.Begin("  MagicSelectUI::Start");
 	m_baseSpriteRender.Init("Assets/MagicIcon/BaseMagicCircle.dds", 270.0f, 270.0f);
 	m_baseSpriteRender.SetPosition(m_centerPosition);
 	m_baseSpriteRender.Update();
@@ -33,6 +35,7 @@ bool MagicSelectUI::Start()
 
 	m_magicIconSprites[static_cast<int>(EnMagicType::Thunder)].Init("Assets/MagicIcon/Thunder_circle.dds", 64.0f, 64.0f);
 	
+	g_loadTimePanel.End("  MagicSelectUI::Start");
 	return true;
 
 }

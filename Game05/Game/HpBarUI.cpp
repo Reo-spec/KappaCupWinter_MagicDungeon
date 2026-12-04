@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "DebugLoadTimePanel.h"
 #include "HpBarUI.h"
 #include "Player.h"
 
@@ -12,6 +13,7 @@ namespace
 
 bool HpBarUI::Start() 
 {
+	g_loadTimePanel.Begin("  HpBarUI::Start");
 
 	m_maxHpBar.Init(HP_BAR_WIDTH, HP_BAR_HEIGHT, Vector4(0.3f, 0.3f, 0.3f, 1.0f));
 	m_maxHpBar.SetPosition(HP_BAR_POSITION);
@@ -21,6 +23,7 @@ bool HpBarUI::Start()
 
 	m_hpBar.SetPosition(HP_BAR_POSITION);
 
+	g_loadTimePanel.End("  HpBarUI::Start");
 	return true;
 
 }
