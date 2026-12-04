@@ -27,13 +27,13 @@ bool MagicSelectUI::Start()
 	m_baseSpriteRender.SetPosition(m_centerPosition);
 	m_baseSpriteRender.Update();
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Stone)].Init("Assets/MagicIcon/Rock.dds", 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Stone)].Init(m_magicManager->GetIconPath(EnMagicType::Stone), 64.0f, 64.0f);
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Fire)].Init("Assets/MagicIcon/FireIcon_circle.dds", 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Fire)].Init(m_magicManager->GetIconPath(EnMagicType::Fire), 64.0f, 64.0f);
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Ice)].Init("Assets/MagicIcon/Ice_circle.dds", 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Ice)].Init(m_magicManager->GetIconPath(EnMagicType::Ice), 64.0f, 64.0f);
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Thunder)].Init("Assets/MagicIcon/Thunder_circle.dds", 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Thunder)].Init(m_magicManager->GetIconPath(EnMagicType::Thunder), 64.0f, 64.0f);
 	
 	g_loadTimePanel.End("  MagicSelectUI::Start");
 	return true;
@@ -45,11 +45,14 @@ void MagicSelectUI::Update()
 
 	//回転の入力を受け付ける
 	//変更したいと思う時の例(入力動作を全てひとまとめにしたいと思うなど)
-	if (g_pad[0]->IsTrigger(enButtonLB1)) {
-		RotateLeft();
-	}
-	else if (g_pad[0]->IsTrigger(enButtonRB1)) {
-		RotateRight();
+	if (m_magicManager->IsMagicListOpen() == false) 
+	{
+		if (g_pad[0]->IsTrigger(enButtonLB1)) {
+			RotateLeft();
+		}
+		else if (g_pad[0]->IsTrigger(enButtonRB1)) {
+			RotateRight();
+		}
 	}
 
 	//イージング補完。動きを滑らかに

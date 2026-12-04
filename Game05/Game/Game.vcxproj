@@ -235,6 +235,7 @@
     <ClCompile Include="HpBarUI.cpp" />
     <ClCompile Include="Magic.cpp" />
     <ClCompile Include="MagicInfluence.cpp" />
+    <ClCompile Include="MagicListUI.cpp" />
     <ClCompile Include="MagicManager.cpp" />
     <ClCompile Include="MagicSelectUI.cpp" />
     <ClCompile Include="MagicType.cpp" />
@@ -266,6 +267,7 @@
     <ClInclude Include="HpBarUI.h" />
     <ClInclude Include="Magic.h" />
     <ClInclude Include="MagicInfluence.h" />
+    <ClInclude Include="MagicListUI.h" />
     <ClInclude Include="MagicManager.h" />
     <ClInclude Include="MagicSelectUI.h" />
     <ClInclude Include="MagicType.h" />

@@ -75,6 +75,10 @@ void TreasureChest::Update()
 	Vector3 target = m_player->GetPosition() - m_position;
 	float diff = target.Length();
 
+	if (m_magicManager != nullptr && m_magicManager->IsMagicListOpen()) {
+		return;
+	}
+
 	if (diff < OPEN_DISTANCE && g_pad[0]->IsTrigger(enButtonA)) {
 		m_openChest = true;
 

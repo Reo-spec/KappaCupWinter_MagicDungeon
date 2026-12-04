@@ -13,6 +13,7 @@ class Clear;
 //仮実装UIManagerが出来次第移動
 class MagicSelectUI;
 class HpBarUI;
+class MagicListUI;
 
 class Game : public IGameObject
 {
@@ -37,6 +38,7 @@ private:
 
 	HpBarUI* m_hpBarUI = nullptr ;
 
+	MagicListUI* m_magicListUI = nullptr;
 	/**デバッグGUIの魔法のパネル（F1 → メニューの Game → Magic で開く）*/
 	DebugMagicPanel m_debugMagicPanel;
 };

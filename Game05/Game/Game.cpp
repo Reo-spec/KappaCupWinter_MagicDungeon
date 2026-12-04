@@ -6,6 +6,7 @@
 #include "Magic.h"
 #include "MagicSelectUI.h"
 #include "HpBarUI.h"
+#include "MagicListUI.h"
 #include "MagicManager.h"
 #include "Clear.h"
 #include "DebugLoadTimePanel.h"
@@ -44,6 +45,8 @@ bool Game::Start()
 
 	m_gameCamera = NewGO<GameCamera>(0, "gameCamera");
 
+	m_gameCamera->SetMagicManager(&m_magicManager);
+
 	m_msUI = NewGO<MagicSelectUI>(0, "magicSelectUI");
 
 	m_msUI->SetMagicManager(&m_magicManager);
@@ -51,6 +54,9 @@ bool Game::Start()
 	/**HPばーを呼び出す*/
 	m_hpBarUI = NewGO<HpBarUI>(0, "hpBarUI");
 	m_hpBarUI->SetPlayer(m_player);
+
+	m_magicListUI = NewGO<MagicListUI>(0, "magicListUI");
+	m_magicListUI->SetMagicManager(&m_magicManager);
 
 	/**デバッグGUI：魔法を持つ・持たないを切り替えるパネル（中身は DebugMagicPanel）*/
 	m_debugMagicPanel.Init(&m_magicManager);

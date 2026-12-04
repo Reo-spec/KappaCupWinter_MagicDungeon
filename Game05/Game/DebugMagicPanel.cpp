@@ -111,4 +111,10 @@ void DebugMagicPanel::Draw()
 			}
 		}
 	}
+
+	//今選んでいるスロットを空にする（一覧に出る魔法を増やして、カーソルを確かめるため）
+	if (ImGui::Button("Empty selected slot"))
+	{
+		m_magicManager->SelectNowMagic(EnMagicType::None);
+	}
 }

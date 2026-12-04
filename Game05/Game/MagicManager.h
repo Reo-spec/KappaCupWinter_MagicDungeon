@@ -20,6 +20,8 @@ public:
 	/**指定した魔法のモデルパスを返す*/
 	const char* GetModelPath(EnMagicType magicType)const { return m_modelPath[static_cast<int>(magicType)]; }
 
+	const char* GetIconPath(EnMagicType magicType)const { return m_iconPath[static_cast<int>(magicType)]; }
+
 	/**今の魔法を取得している*/
 	EnMagicType GetMagicType()const { return m_magicSlot[m_selectedSlot]; }
 
@@ -27,6 +29,10 @@ public:
 	int GetSelectedSlot()const { return m_selectedSlot; }
 
 	void SetSelectedSlot(int selectedSlot) { m_selectedSlot = selectedSlot; }
+
+	bool IsMagicListOpen()const { return m_isMagicListOpen; }
+
+	void SetMagicListOpen(bool isMagicListOpen) { m_isMagicListOpen = isMagicListOpen; }
 
 	/**魔法の残りのクールダウンを減らす*/
 	void CoolDownLimit();
@@ -38,6 +44,12 @@ public:
 	void UseMagic(EnMagicType magicType);
 
 	void SelectNowMagic(const EnMagicType magicType);
+
+	/**魔法を１つでも持っているかを教えてくれる関数、汎用性が高い*/
+	bool HasAnyMagic()const;
+
+	/**スロットに魔法が入っているかを判断する*/
+	bool IsThisSlot(const EnMagicType magicType)const;
 
 private:
 	/**手に入れた魔法を全て覚えておくための一覧*/
@@ -51,6 +63,8 @@ private:
 
 	const char* m_modelPath[static_cast<int>(EnMagicType::Max)];
 
+	const char* m_iconPath[static_cast<int>(EnMagicType::Max)];
+
 	/**魔法のエフェクトごとのパスを渡している
 	2バイトで渡す文字列の型*/
 	const char16_t* m_effectPath[static_cast<int>(EnMagicType::Max)];
@@ -61,5 +75,7 @@ private:
 
 	/**現在設定しているSlotを記憶している*/
 	int m_selectedSlot = 0;
+
+	bool m_isMagicListOpen = false;
 };
 

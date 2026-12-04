@@ -70,9 +70,11 @@ void Player::UpdateAction() {
 		m_modelRender.SetAnimationSpeed(1.0f);
 	}
 	
+	bool isMagicListOpen = m_magicManager->IsMagicListOpen();
+
 	// たいまつの処理
 	{
-		if (g_pad[0]->IsTrigger(enButtonB)) {
+		if (g_pad[0]->IsTrigger(enButtonB) && isMagicListOpen == false) {
 			if (m_torch == nullptr) {
 				m_torch = std::make_unique<Torch>();
 			}
@@ -97,8 +99,11 @@ void Player::UpdateAction() {
 	//Rolling();
 
 
-	//魔法を打つために使用
-	ShotMagic();
+	if (isMagicListOpen == false) 
+	{
+		//魔法を打つために使用
+		ShotMagic();
+	}
 
 	//ステート管理。
 	ManageState();

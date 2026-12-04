@@ -27,6 +27,7 @@ MagicManager::MagicManager()
 	//石の魔法のステータス
 	//TODO(仕様未定) 石の数値
 	m_modelPath[static_cast<int>(EnMagicType::Stone)] = "Assets/modelData/stoneMagic.tkm";
+	m_iconPath[static_cast<int>(EnMagicType::Stone)] = "Assets/MagicIcon/Rock.dds";
 	m_baseStatus[static_cast<int>(EnMagicType::Stone)].m_magicType = EnMagicType::Stone;
 	m_baseStatus[static_cast<int>(EnMagicType::Stone)].m_moveSpeed = 1500.0f;
 	m_baseStatus[static_cast<int>(EnMagicType::Stone)].m_maxCoolDown = 2.0f;
@@ -36,6 +37,7 @@ MagicManager::MagicManager()
 	//炎の魔法のステータス
 	// TODO(仕様未定) 炎の数値
 	m_modelPath[static_cast<int>(EnMagicType::Fire)] = nullptr;
+	m_iconPath[static_cast<int>(EnMagicType::Fire)] = "Assets/MagicIcon/FireIcon_circle.dds";
 	m_effectPath[static_cast<int>(EnMagicType::Fire)] = u"Assets/effect/fireMagic.efk";
 	m_hitEffectPath[static_cast<int>(EnMagicType::Fire)] = u"Assets/effect/fireHit.efk";
 	m_baseStatus[static_cast<int>(EnMagicType::Fire)].m_magicType = EnMagicType::Fire;
@@ -47,6 +49,7 @@ MagicManager::MagicManager()
 	//氷の魔法のステータス
 	//TODO(仕様未定)
 	m_modelPath[static_cast<int>(EnMagicType::Ice)] = nullptr;
+	m_iconPath[static_cast<int>(EnMagicType::Ice)] = "Assets/MagicIcon/Ice_circle.dds";
 	m_effectPath[static_cast<int>(EnMagicType::Ice)] = u"Assets/effect/iceMagic.efk";
 	m_hitEffectPath[static_cast<int>(EnMagicType::Ice)] = u"Assets/effect/iceHit.efk";
 	m_baseStatus[static_cast<int>(EnMagicType::Ice)].m_magicType = EnMagicType::Ice;
@@ -57,6 +60,7 @@ MagicManager::MagicManager()
 
 	//TODO(仕様未定)
 	m_modelPath[static_cast<int>(EnMagicType::Thunder)] = nullptr;
+	m_iconPath[static_cast<int>(EnMagicType::Thunder)] = "Assets/MagicIcon/Thunder_circle.dds";
 	m_effectPath[static_cast<int>(EnMagicType::Thunder)] = u"Assets/effect/thunderMagic.efk";
 	m_hitEffectPath[static_cast<int>(EnMagicType::Thunder)] = u"Assets/effect/thunderHit.efk";
 	m_baseStatus[static_cast<int>(EnMagicType::Thunder)].m_magicType = EnMagicType::Thunder;
@@ -120,6 +124,35 @@ void MagicManager::SelectNowMagic(const EnMagicType magicType)
 		m_magicSlot[m_selectedSlot] = magicType;
 	}
 }
+
+bool MagicManager::HasAnyMagic()const 
+{
+	for (int i = 0;i < static_cast<int>(EnMagicType::Max);i++) 
+	{
+		EnMagicType magicType = static_cast<EnMagicType>(i);
+		if (CountMagic(magicType)) 
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool MagicManager::IsThisSlot(const EnMagicType magicType)const
+{
+
+
+	for (int i = 0;i < 3;i++)
+	{
+		if (m_magicSlot[i] == magicType)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
 
 void MagicManager::CoolDownLimit() 
 {
