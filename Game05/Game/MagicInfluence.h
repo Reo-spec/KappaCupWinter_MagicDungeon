@@ -53,6 +53,8 @@ public:
 	/**凍っているかどうかを返す*/
 	bool IsFrozen()const;
 
+	bool IsBurning()const;
+
 	/**1回目に凍る時間を決めている、playerと敵に最初に私ている*/
 	void SetBaseFrozenTime(const float baseFrozenTime) { m_baseFrozenTime = baseFrozenTime; }
 

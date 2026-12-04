@@ -119,3 +119,8 @@ bool MagicInfluence::IsFrozen()const
 {
 	return m_frostState.remainingTime > 0.0f;
 }
+
+bool MagicInfluence::IsBurning()const
+{
+	return m_burnState.remainingTime > 0.0f;
+}
