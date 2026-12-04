@@ -3,6 +3,7 @@
 
 class MagicManager;
 class Map;
+class Torch;
 
 
 class Player :  public Character
@@ -66,5 +67,7 @@ private:
 
 	MagicManager* m_magicManager = nullptr;
 	const Map* m_map = nullptr;
+
+	std::unique_ptr<Torch> m_torch = nullptr;
 };
 

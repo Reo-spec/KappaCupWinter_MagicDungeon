@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Magic.h"
 #include "MagicManager.h"
+#include "Torch.h"
 
 namespace
 {
@@ -69,6 +70,23 @@ void Player::UpdateAction() {
 		m_modelRender.SetAnimationSpeed(1.0f);
 	}
 	
+	// たいまつの処理
+	{
+		if (g_pad[0]->IsTrigger(enButtonB)) {
+			if (m_torch == nullptr) {
+				m_torch = std::make_unique<Torch>();
+			}
+			else
+			{
+				m_torch = nullptr;
+			}
+		}
+		if (m_torch) {
+			const Vector3 torchPosition = Vector3(m_position.x, m_position.y + 30.0f, m_position.z);
+			m_torch->Update(torchPosition);
+		}
+	}
+
 	//移動処理。
 	Move();
 
