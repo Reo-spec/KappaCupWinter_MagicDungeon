@@ -121,6 +121,10 @@ namespace nsK2EngineLow {
 		{
 			Set(x, y, z);
 		}
+		Vector3(float xyz)
+		{
+			Set(xyz, xyz, xyz);
+		}
 		/// <summary>
 		/// üŒ`•âŠ®
 		/// </summary>

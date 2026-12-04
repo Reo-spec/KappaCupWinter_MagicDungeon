@@ -14,6 +14,14 @@ bool Game::Start()
 {
 	g_loadTimePanel.Begin("Game::Start");
 
+	// ライトの調整
+	// ダンジョン内なので暗めにしたい
+	// TODO:トーンマップをいれるとモデルの色に合わせて明るくなってしまうのでOFF
+	//		将来的には全体的に調整をいれてトーンマップ入れたい
+	g_renderingEngine->DisableTonemap();
+	g_sceneLight->SetAmbinet(Vector3(0.03f));
+	g_sceneLight->SetDirectionLight(0, Vector3(0.0f, -1.0f, 0.0f), Vector3(0.03f));
+
 
 	g_loadTimePanel.Begin("Map (constructor)");
 	m_map = NewGO<Map>(0, "map");
