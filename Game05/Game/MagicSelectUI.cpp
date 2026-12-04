@@ -4,8 +4,11 @@
 #include "MagicManager.h"
 #include <cmath>
 
-//Mathの方が安定するそして他のプラットフォームでも使える
-static constexpr float ONE_THIRD_CIRCLE = Math::PI2 / 3.0f; // 120度（ラジアン）
+namespace
+{
+	//Mathの方が安定するそして他のプラットフォームでも使える
+	static constexpr float ONE_THIRD_CIRCLE = Math::PI2 / 3.0f; // 120度（ラジアン）
+}
 
 
 MagicSelectUI::MagicSelectUI()
@@ -23,7 +26,7 @@ bool MagicSelectUI::Start()
 	m_baseSpriteRender.Update();
 
 	m_magicIconSprites[static_cast<int>(EnMagicType::Stone)].Init("Assets/MagicIcon/Rock.dds", 64.0f, 64.0f);
-	
+
 	m_magicIconSprites[static_cast<int>(EnMagicType::Fire)].Init("Assets/MagicIcon/FireIcon_circle.dds", 64.0f, 64.0f);
 
 	m_magicIconSprites[static_cast<int>(EnMagicType::Ice)].Init("Assets/MagicIcon/Ice_circle.dds", 64.0f, 64.0f);

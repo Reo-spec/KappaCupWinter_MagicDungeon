@@ -1,23 +1,26 @@
 ﻿#include "stdafx.h"
 #include "MagicInfluence.h"
 
-/**燃焼1回分のダメージ*/
-static constexpr int ONCE_FIRE_DAMAGE = 5;//TODO(仕様未定)
+namespace
+{
+	/**燃焼1回分のダメージ*/
+	static constexpr int ONCE_FIRE_DAMAGE = 5;//TODO(仕様未定)
 
-/**燃焼だめーじの間隔*/
-static constexpr float BURN_DAMAGE_INTERVAL = 3.0f;//TODO(仕様未定)
+	/**燃焼だめーじの間隔*/
+	static constexpr float BURN_DAMAGE_INTERVAL = 3.0f;//TODO(仕様未定)
 
-/**燃える時間*/
-static constexpr float BURN_REMAINING_TIME = 6.0f;//TODO(仕様未定)
+	/**燃える時間*/
+	static constexpr float BURN_REMAINING_TIME = 6.0f;//TODO(仕様未定)
 
-/**移動速度の低下させる倍率*/
-static constexpr float FROZEN_MAGNIFICATION = 0.0f;//TODO(仕様未定)
+	/**移動速度の低下させる倍率*/
+	static constexpr float FROZEN_MAGNIFICATION = 0.0f;//TODO(仕様未定)
 
-/**凍る度に、次に凍る時間に掛ける倍率*/
-static constexpr float FROZEN_TIME_DECAY_RATE = 0.5f;//TODO(仕様未定)
+	/**凍る度に、次に凍る時間に掛ける倍率*/
+	static constexpr float FROZEN_TIME_DECAY_RATE = 0.5f;//TODO(仕様未定)
 
-/**凍りが溶けてから、凍る時間がもとの長さに戻るまでの時間*/
-static constexpr float FROZEN_TIME_RESET_TIME = 4.0f;//TODO(仕様未定)
+	/**凍りが溶けてから、凍る時間がもとの長さに戻るまでの時間*/
+	static constexpr float FROZEN_TIME_RESET_TIME = 4.0f;//TODO(仕様未定)
+}
 
 void MagicInfluence::StartInfluence(const EnMagicType magicType) 
 {

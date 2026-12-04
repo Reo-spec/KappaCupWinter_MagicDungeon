@@ -3,17 +3,20 @@
 #include "Magic.h"
 #include "MagicManager.h"
 
-/**普段のプレイヤーの移動速度*/
-static constexpr float PLAYER_MOVE_SPEED = 240.0f;//TODO(仕様未定)
-static constexpr float PLAYER_ATTACK_MOVE_SPEED = 220.0f;//TODO(仕様未定)
-/**撃つという状態の時間を書いているTIME*/
-static constexpr float PLAYER_ATTACK_STATE_TIME = 0.73f;//TODO(仕様未定)
+namespace
+{
+	/**普段のプレイヤーの移動速度*/
+	static constexpr float PLAYER_MOVE_SPEED = 240.0f;//TODO(仕様未定)
+	static constexpr float PLAYER_ATTACK_MOVE_SPEED = 220.0f;//TODO(仕様未定)
+	/**撃つという状態の時間を書いているTIME*/
+	static constexpr float PLAYER_ATTACK_STATE_TIME = 0.73f;//TODO(仕様未定)
 
-/**魔法を撃つ時、正面に向く時の回転のイージング*/
-static constexpr float PLAYER_ATTACK_TURN_RATE = 0.2f;//TODO(仕様未定)
+	/**魔法を撃つ時、正面に向く時の回転のイージング*/
+	static constexpr float PLAYER_ATTACK_TURN_RATE = 0.2f;//TODO(仕様未定)
 
-/**playerが1回目に凍る時間の長さ*/
-static constexpr float PLAYER_BASE_FROZEN_TIME = 1.0f;//TODO(仕様未定)
+	/**playerが1回目に凍る時間の長さ*/
+	static constexpr float PLAYER_BASE_FROZEN_TIME = 1.0f;//TODO(仕様未定)
+}
 
 Player::Player() {
 	
@@ -66,7 +69,6 @@ void Player::UpdateAction() {
 		m_modelRender.SetAnimationSpeed(1.0f);
 	}
 	
-	
 	//移動処理。
 	Move();
 
@@ -75,6 +77,7 @@ void Player::UpdateAction() {
 
 	//ローリング回避用のコード
 	//Rolling();
+
 
 	//魔法を打つために使用
 	ShotMagic();

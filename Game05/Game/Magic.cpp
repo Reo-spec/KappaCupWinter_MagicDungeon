@@ -2,9 +2,12 @@
 #include "Magic.h"
 #include "Map.h"
 
-static constexpr float MAGIC_COLLISION_RADIUS = 25.0f;//TODO(仕様未定)
-static const Vector3 MAGIC_COLLISION_OFFSET = Vector3(0.0f,25.0f,0.0f);
-static const float MAGIC_EFFECT_SCALE = 50.0f;//TODO(仕様未定)
+namespace
+{
+	static constexpr float MAGIC_COLLISION_RADIUS = 25.0f;//TODO(仕様未定)
+	static const Vector3 MAGIC_COLLISION_OFFSET = Vector3(0.0f,25.0f,0.0f);
+	static const float MAGIC_EFFECT_SCALE = 50.0f;//TODO(仕様未定)
+}
 
 AttackMagic::~AttackMagic() 
 {

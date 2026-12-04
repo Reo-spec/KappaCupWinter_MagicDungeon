@@ -3,9 +3,12 @@
 #include "Player.h"
 
 /**このクラスはプレイヤーのHPが表示される*/
-static const Vector3 HP_BAR_POSITION = Vector3(-900.0f, 480.0f, 0.0f);
-static const float HP_BAR_WIDTH = 400.0f;
-static const float HP_BAR_HEIGHT = 30.0f;
+namespace
+{
+	static const Vector3 HP_BAR_POSITION = Vector3(-900.0f, 480.0f, 0.0f);
+	static const float HP_BAR_WIDTH = 400.0f;
+	static const float HP_BAR_HEIGHT = 30.0f;
+}
 
 bool HpBarUI::Start() 
 {

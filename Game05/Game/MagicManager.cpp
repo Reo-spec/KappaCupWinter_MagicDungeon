@@ -1,7 +1,10 @@
 ﻿#include "stdafx.h"
 #include "MagicManager.h"
 
-static constexpr int NOT_FOUND_SLOT = -1;
+namespace
+{
+	static constexpr int NOT_FOUND_SLOT = -1;
+}
 
 MagicManager::MagicManager() 
 {

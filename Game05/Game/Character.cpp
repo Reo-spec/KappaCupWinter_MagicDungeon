@@ -2,8 +2,11 @@
 #include "Character.h"
 #include "Magic.h"
 
-static constexpr float ACTIVE_TIME = 0.1f;//TODO(仕様未定)
-static constexpr float DAMAGE_BLINK_TIME = 1.0f;//TODO(仕様未定)
+namespace
+{
+	static constexpr float ACTIVE_TIME = 0.1f;//TODO(仕様未定)
+	static constexpr float DAMAGE_BLINK_TIME = 1.0f;//TODO(仕様未定)
+}
 
 
 Character::Character() 

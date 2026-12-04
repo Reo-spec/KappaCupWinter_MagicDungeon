@@ -2,14 +2,17 @@
 #include "Clear.h"
 #include "Title.h"
 
-/**明度が変わる時間を定数にしている*/
-static constexpr float IS_CHANGE_ALPHA = 0.5f;//TODO(仕様未定)
+namespace
+{
+	/**明度が変わる時間を定数にしている*/
+	static constexpr float IS_CHANGE_ALPHA = 0.5f;//TODO(仕様未定)
 
-/**明度が変わる時のMaxの時間を定数にしている*/
-static constexpr float IS_MAX_CHANGE_ALPHA = 0.05f;//TODO(仕様未定)
+	/**明度が変わる時のMaxの時間を定数にしている*/
+	static constexpr float IS_MAX_CHANGE_ALPHA = 0.05f;//TODO(仕様未定)
 
-/**Aボタンを押したを保持する時間*/
-static constexpr float IS_PRESS_TIME = 1.0f;//TODO(仕様未定)
+	/**Aボタンを押したを保持する時間*/
+	static constexpr float IS_PRESS_TIME = 1.0f;//TODO(仕様未定)
+}
 
 Clear::Clear()
 {

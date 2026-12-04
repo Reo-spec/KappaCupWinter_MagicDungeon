@@ -2,11 +2,14 @@
 #include "GameCamera.h"
 #include "Player.h"
 
-/**１フレームでこれより動いたらワープしたとみなす位置*/
-static constexpr float WARP_DISTANCE = 1000.0f;//TODO(仕様未定)
+namespace
+{
+	/**１フレームでこれより動いたらワープしたとみなす位置*/
+	static constexpr float WARP_DISTANCE = 1000.0f;//TODO(仕様未定)
 
-static constexpr float CAMERA_MIN_DIRECTION_Y = -0.18f;//TODO(仕様未定)
-static constexpr float CAMERA_MAX_DIRECTION_Y = 0.9f;//TODO(仕様未定)
+	static constexpr float CAMERA_MIN_DIRECTION_Y = -0.18f;//TODO(仕様未定)
+	static constexpr float CAMERA_MAX_DIRECTION_Y = 0.9f;//TODO(仕様未定)
+}
 
 GameCamera::GameCamera()
 {

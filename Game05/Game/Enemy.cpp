@@ -2,89 +2,90 @@
 #include "Enemy.h"
 #include "Player.h"
 
-/**敵の HP バーの大きさ*/
-static constexpr float ENEMY_HP_BAR_WIDTH = 100.0f;//TODO(仕様未定)
-static constexpr float ENEMY_HP_BAR_HEIGHT = 10.0f;//TODO(仕様未定)
-/**足元から HP バーまでの高さ*/
-static constexpr float ENEMY_HP_BAR_OFFSET_Y = 120.0f;//TODO(仕様未定)
-
-/**攻撃を始めてから球を出すためのOffset的な役割*/
-static constexpr float ATTACK_FRAME_TIME = 0.5f;//TODO(仕様未定)
-
-/**敵側の1回目の凍る時間の定数*/
-static constexpr float ENEMY_BASE_FROZEN_TIME = 3.0f;//TODO(仕様未定)
-
-/**レイで敵のHPバーの管理を行っている
-ここから下はそれに必要な定数を置いている*/
-
-/**見えなくなったHPバーを消すまでの時間*/
-static constexpr float ENEMY_HP_BAR_KEEP_TIME = 0.5f;//TODO(仕様未定)
-/**之より遠い敵のHPバーは出さない*/
-static constexpr float ENEMY_HP_BAR_MAX_DISTANCE = 2000.0f;//TODO(仕様未定)
-
-
-/**レイの始まり、プレイヤーの足元から頭よりも少し上の位置*/
-static constexpr float RAY_START_OFFSET_Y = 135.0f;//TODO(仕様未定)
-/**レイの終わり、敵の体の真ん中の高さ*/
-static constexpr float RAY_END_OFFSET_Y = 65.0f;//TODO(仕様未定)
-/**レイの終わりを、敵の真ん中から手前に戻す長さ*/
-static constexpr float RAY_END_BACK_LENGTH = 50.0f;//TODO(仕様未定)
-
-
-static constexpr EnemyStatus FIRE_ENEMY_STATUS =
+namespace
 {
-	EnMagicType::Fire,
-	300,// TODO(仕様未定)
-	120.0f,// TODO(仕様未定)
-	"Assets/modelData/fireSlimeAnim.tkm",
-	3.0f,//TODO(仕様未定)
-	1000.0f,//TODO(仕様未定)
-	1200.0f,//TODO(仕様未定)
-	{ "Assets/animData/fireSlime_idle.tka",/**animationPathを渡している*/
-	"Assets/animData/fireSlime_move.tka",
-	"Assets/animData/fireSlime_attack.tka",
-	"Assets/animData/fireSlime_die.tka" },
-	115.0f
-};
+	/**敵の HP バーの大きさ*/
+	static constexpr float ENEMY_HP_BAR_WIDTH = 100.0f;//TODO(仕様未定)
+	static constexpr float ENEMY_HP_BAR_HEIGHT = 10.0f;//TODO(仕様未定)
 
-static constexpr EnemyStatus ICE_ENEMY_STATUS =
-{
-	EnMagicType::Ice,
-	280,//TODO(仕様未定)
-	130.0f,//TODO(仕様未定)
-	"Assets/modelData/iceGoblinAnim.tkm",
-	2.0f,//TODO(仕様未定)
-	1000.0f,//TODO(仕様未定)
-	1250.0f,//TODO(仕様未定)
-	{ "Assets/animData/iceGoblin_idle.tka",
-	"Assets/animData/iceGoblin_move.tka",
-	"Assets/animData/iceGoblin_attack.tka",
-	"Assets/animData/iceGoblin_die.tka", },
-	120
-};
+	/**攻撃を始めてから球を出すためのOffset的な役割*/
+	static constexpr float ATTACK_FRAME_TIME = 0.5f;//TODO(仕様未定)
 
-static constexpr EnemyStatus THUNDER_ENEMY_STATUS =
-{
-	EnMagicType::Thunder,
-	400,//TODO(仕様未定)
-	90.0f,//TODO(仕様未定)
-	"Assets/modelData/thunderGolemAnim.tkm",
-	3.0f,//TODO(仕様未定)
-	1000.0f,//TODO(仕様未定)
-	1250.0f,//TODO(仕様未定)
-	{ "Assets/animData/thunderGolem_idle.tka",
-	"Assets/animData/thunderGolem_move.tka",
-	"Assets/animData/thunderGolem_attack.tka",
-	"Assets/animData/thunderGolem_die.tka", },
-	190
-};
+	/**敵側の1回目の凍る時間の定数*/
+	static constexpr float ENEMY_BASE_FROZEN_TIME = 3.0f;//TODO(仕様未定)
+
+	/**レイで敵のHPバーの管理を行っている
+	ここから下はそれに必要な定数を置いている*/
+
+	/**見えなくなったHPバーを消すまでの時間*/
+	static constexpr float ENEMY_HP_BAR_KEEP_TIME = 0.5f;//TODO(仕様未定)
+	/**之より遠い敵のHPバーは出さない*/
+	static constexpr float ENEMY_HP_BAR_MAX_DISTANCE = 2000.0f;//TODO(仕様未定)
+
+
+	/**レイの始まり、プレイヤーの足元から頭よりも少し上の位置*/
+	static constexpr float RAY_START_OFFSET_Y = 135.0f;//TODO(仕様未定)
+	/**レイの終わり、敵の体の真ん中の高さ*/
+	static constexpr float RAY_END_OFFSET_Y = 65.0f;//TODO(仕様未定)
+	/**レイの終わりを、敵の真ん中から手前に戻す長さ*/
+	static constexpr float RAY_END_BACK_LENGTH = 50.0f;//TODO(仕様未定)
+
+
+	static constexpr EnemyStatus FIRE_ENEMY_STATUS =
+	{
+		EnMagicType::Fire,
+		300,// TODO(仕様未定)
+		120.0f,// TODO(仕様未定)
+		"Assets/modelData/fireSlimeAnim.tkm",
+		3.0f,//TODO(仕様未定)
+		1000.0f,//TODO(仕様未定)
+		1200.0f,//TODO(仕様未定)
+		{ "Assets/animData/fireSlime_idle.tka",/**animationPathを渡している*/
+		"Assets/animData/fireSlime_move.tka",
+		"Assets/animData/fireSlime_attack.tka",
+		"Assets/animData/fireSlime_die.tka" },
+		115.0f
+	};
+
+	static constexpr EnemyStatus ICE_ENEMY_STATUS =
+	{
+		EnMagicType::Ice,
+		280,//TODO(仕様未定)
+		130.0f,//TODO(仕様未定)
+		"Assets/modelData/iceGoblinAnim.tkm",
+		2.0f,//TODO(仕様未定)
+		1000.0f,//TODO(仕様未定)
+		1250.0f,//TODO(仕様未定)
+		{ "Assets/animData/iceGoblin_idle.tka",
+		"Assets/animData/iceGoblin_move.tka",
+		"Assets/animData/iceGoblin_attack.tka",
+		"Assets/animData/iceGoblin_die.tka", },
+		120
+	};
+
+	static constexpr EnemyStatus THUNDER_ENEMY_STATUS =
+	{
+		EnMagicType::Thunder,
+		400,//TODO(仕様未定)
+		90.0f,//TODO(仕様未定)
+		"Assets/modelData/thunderGolemAnim.tkm",
+		3.0f,//TODO(仕様未定)
+		1000.0f,//TODO(仕様未定)
+		1250.0f,//TODO(仕様未定)
+		{ "Assets/animData/thunderGolem_idle.tka",
+		"Assets/animData/thunderGolem_move.tka",
+		"Assets/animData/thunderGolem_attack.tka",
+		"Assets/animData/thunderGolem_die.tka", },
+		190
+	};
+}
 
 void IEnemy::Init(Vector3 position,const EnemyStatus&status)
 {
 	m_enemyStatus = status;
 	m_position = position;
 
-	for (int i = 0;i < enEnemyAnimationClip_Num;i++) 
+	for (int i = 0;i < enEnemyAnimationClip_Num;i++)
 	{
 		m_animationClips[i].Load(m_enemyStatus.animationPath[i]);
 		m_animationClips[enEnemyAnimationClip_Idle].SetLoopFlag(true);
