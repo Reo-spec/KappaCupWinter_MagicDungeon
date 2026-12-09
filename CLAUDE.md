@@ -82,7 +82,8 @@ k2Engine（DirectX12 ベースの学習用エンジン）で作っている 3D �
   - `Player::ShotMagic()` が撃つたびに `NewGO<AttackMagic>` で弾を作り、`Init()`（モデルとステータス）と `SetPositionAndDirection()` を呼ぶ
   - 魔法の種類は `Magic.h` の `EnMagicType`
   - 以前はオブジェクトプールで使い回していたが、やめた（当時のコードはコミット `346983e`）
-  - **MagicManager**（`MagicManager.h` / `.cpp`。2026-11-11 に完成、コミット `2cf81c42`）：魔法のデータの係。IGameObject ではなく、Game がメンバ変数で本体を持つ。持っている魔法の一覧（`m_magicTypes`）・スロット（`m_magicSlot[3]`）・選んでいるスロットの番号（`m_selectedSlot`）・魔法の種類ごとの基本ステータス（`m_baseStatus`）と弾のモデルのパス（`m_modelPath`）を持つ（数値表は敵の魔法にも使う。敵は MagicManager を持たず、Game が `GetBaseStatus`・`GetModelPath` で取り出した値のコピーをセッターで敵に渡す。2026-11-11 に決定。数値表を別のクラスに分けるかは β 版で考える）。プレイヤーの魔法のクールダウン（種類ごとの残り時間）も MagicManager に持たせる（2026-11-14 に完成。`m_coolDownTimer[Max]`・`CoolDownLimit()`（Game::Update が毎フレーム呼ぶ）・`IsReady()`・`UseMagic()`。Player::ShotMagic が IsReady で確かめ、撃ったら UseMagic）。魔法を持つ・持たないを切り替えるデバッグ GUI は `DebugMagicPanel.h` / `.cpp`（F1 → Game → Magic。Game がメンバ `m_debugMagicPanel` で持ち、Start で `Init(&m_magicManager)`。2026-11-15 に Game.cpp から分けた）。Game が `SetMagicManager(&m_magicManager)` で Map・Player・MagicSelectUI に渡し、Map が宝箱を作るとき（`Map::Start`）に宝箱へ渡す（FindGO は使わない）。宝箱は `AddMagic`、MagicSelectUI はスロットと番号を読んで表示し、左右の入力で番号を計算してセッターで渡す、Player は `GetMagicType`・`GetBaseStatus`・`GetModelPath` で撃つ。弾を撃つ処理は入れない
+  - **MagicManager**（`MagicManager.h` / `.cpp`。2026-11-11 に完成、コミット `2cf81c42`）：魔法のデータの係。IGameObject ではなく、Game がメンバ変数で本体を持つ。持っている魔法の一覧（`m_magicTypes`）・スロット（`m_magicSlot[3]`）・選んでいるスロットの番号（`m_selectedSlot`）・魔法の種類ごとの基本ステータス（`m_baseStatus`）と弾のモデルのパス（`m_modelPath`）を持つ（数値表は敵の魔法にも使う。敵は MagicManager を持たず、Game が `GetBaseStatus`・`GetModelPath` で取り出した値のコピーをセッターで敵に渡す。2026-11-11 に決定。数値表を別のクラスに分けるかは β 版で考える）。プレイヤーの魔法のクールダウン（種類ごとの残り時間）も MagicManager に持たせる（2026-11-14 に完成。`m_coolDownTimer[Max]`・`CoolDownLimit()`（Game::Update が毎フレーム呼ぶ）・`IsReady()`・`UseMagic()`。Player::ShotMagic が IsReady で確かめ、撃ったら UseMagic）。たいまつの残りの本数（`m_torchCount`・`AddTorch`・`GetTorchCount`・`UseTorch`）も今は MagicManager に持たせている（2026-12-07。たいまつは魔法ではないので仮の置き場所。宝箱を開けると 20 本、0 本なら Player の B で何も起きない。β版で MagicManager を分けるときに見直す）。魔法を持つ・持たないを切り替えるデバッグ GUI は `DebugMagicPanel.h` / `.cpp`（F1 → Game → Magic。Game がメンバ `m_debugMagicPanel` で持ち、Start で `Init(&m_magicManager)`。2026-11-15 に Game.cpp から分けた）。Game が `SetMagicManager(&m_magicManager)` で Map・Player・MagicSelectUI に渡し、Map が宝箱を作るとき（`Map::Start`）に宝箱へ渡す（FindGO は使わない）。宝箱は `AddMagic`、MagicSelectUI はスロットと番号を読んで表示し、左右の入力で番号を計算してセッターで渡す、Player は `GetMagicType`・`GetBaseStatus`・`GetModelPath` で撃つ。弾を撃つ処理は入れない
+- **たいまつ**（2026-12-09 に置く仕組みまで完成）：手に持つたいまつの光は `Torch`（IGameObject ではない。Player が `std::unique_ptr<Torch> m_torch` で持ち、B で作る・消す）。迷路に置いたたいまつは `FloorTorch`（IGameObject。モデル `torch.tkm` とポイントライト。ゆくゆくは IGameObject を外す予定）。Player が RB3 で `Map::PlaceFloorTorch(足もと)` を呼び、Map が `m_floorTorches`（GOHandle の一覧）で覚えて `~Map` で消す。このため Player は Map を `const` なし（`Map* m_map`）で持つ（魔法には `const Map*` のまま渡す）。残りの本数は MagicManager（上を参照）
 - 古い弾の実装（`Bullet`）がまだ残っている
 - 共通ヘッダは `stdafx.h`（`nsK2EngineLow` / `nsK2Engine` を using している）。各 `.cpp` の先頭で必ず `#include "stdafx.h"` する
 
@@ -130,7 +131,7 @@ k2Engine（DirectX12 ベースの学習用エンジン）で作っている 3D �
 - タスク管理は Notion のデータベース「カッパ杯Winter_立花玲穏」（`collection://3f881ee2-7118-8088-aa38-000bdbf4402d`）を使う。スケジュールと優先順位はここが正
   - 名前がよく似た「カッパ杯winter_立花玲穏」（w が小文字）は古いもの。読まない・触らない
 - 主なプロパティ：`タスク名`、`ステータス`（未着手 / 進行中 / 完了）、`選択`（マイルストーン：プロトタイプ / α版 / β版 / マスター・提出）、`日付`、`ジャンル`、`要素タイプ`、`親アイテム` / `サブアイテム`
-- マイルストーン：プロトタイプ 〜11/1、α版 〜11/16、β版 〜12/22、GFF 応募 12/31（2026年）
+- マイルストーン：プロトタイプ 〜11/1、α版 〜11/16、β版 〜12/16（2026-12-07 にユーザーが訂正）、GFF 応募 12/31（2026年）
 - 作業を始める前に、対応する Notion タスクを確認する。何をやるか決まっていなければ、`日付` が近い未着手のタスクを提案する
 - **Notion への書き込み（ステータスの変更、タスクの追加、日付の変更）は、毎回ユーザーに確認してから行う**
 - 作業中に見つけたバグややり残しは、タスクとして追加するかをユーザーに提案する。勝手に追加しない
