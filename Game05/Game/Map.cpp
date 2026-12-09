@@ -4,6 +4,7 @@
 #include "Enemy.h"
 #include "MagicManager.h"
 #include "DebugLoadTimePanel.h"
+#include "FloorTorch.h"
 
 namespace
 {
@@ -339,6 +340,7 @@ bool Map::Start()
 				tc->SetPosition(GetCellPosition(row, column));
 				tc->SetRotation(chestRotation);
 				tc->SetTorch();
+				tc->SetMagicManager(m_magicManager);
 			}
 			
 			/**迷路の文字から敵の種類を調べて、敵のマスなら敵を作る*/
@@ -464,6 +466,12 @@ Map::~Map()
 		}
 	}
 
+	for (int i = 0;i < m_floorTorches.size();i++) {
+			FloorTorch* floorTorch= m_floorTorches[i].Get();
+		if (floorTorch!= nullptr) {
+			DeleteGO(floorTorch);
+		}
+	}
 }
 
 void Map::Update() 
@@ -480,4 +488,13 @@ void Map::Render(RenderContext& rc)
 	m_mapFloorModelRender.Draw(rc);
 	m_mapCeilingModelRender.Draw(rc);
 	m_mapWallRender.Draw(rc);
+}
+
+void Map::PlaceFloorTorch(const Vector3& position)
+{
+	FloorTorch* floorTorch = NewGO<FloorTorch>(0, "floorTorch");
+	GOHandle<FloorTorch> floorTorchHandle;
+	floorTorchHandle.Reset(floorTorch);
+	m_floorTorches.push_back(floorTorchHandle);
+	floorTorch->SetPosition(position);
 }

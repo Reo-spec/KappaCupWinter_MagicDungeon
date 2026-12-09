@@ -13,8 +13,7 @@ public:
 	
 	int playerState = 0;	//プレイヤーのステート(状態)を表す変数。
 
-	/**おおもとはconstを付けて変更できないようにしていたけど、ここではその逆はできない*/
-	void SetMap(const Map* map) { m_map = map; }
+	void SetMap(Map* map) { m_map = map; }
 
 	/**MagicManagerをいれるもの*/
 	void SetMagicManager(MagicManager* magicManager) { m_magicManager = magicManager; }
@@ -35,6 +34,9 @@ private:
 	void Rolling();
 	//魔法発射の処理関数
 	void ShotMagic();
+
+	void isTorch();
+
 	//魔法発射の向きの計算用の関数
 	Vector3 CalcMagicDirection();
 
@@ -69,8 +71,11 @@ private:
 	bool m_isRun = false;
 
 	MagicManager* m_magicManager = nullptr;
-	const Map* m_map = nullptr;
+	Map* m_map = nullptr;
+
+	bool m_isMagicListOpen = false;
 
 	std::unique_ptr<Torch> m_torch = nullptr;
+
 };
 

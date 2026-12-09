@@ -202,3 +202,10 @@ int MagicManager::CountMagic(EnMagicType magicType)const
 
 	return LevelCount;
 }
+
+void MagicManager::UseTorch() 
+{
+	if (m_torchCount > 0) {
+		m_torchCount--;
+	}
+}

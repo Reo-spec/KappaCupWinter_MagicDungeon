@@ -51,6 +51,19 @@ public:
 	/**スロットに魔法が入っているかを判断する*/
 	bool IsThisSlot(const EnMagicType magicType)const;
 
+
+	/**魔法を管理するクラスに松明をいれるのは不本意だが、
+	時間の都合上もともと松明が欲しいところに共通しているこのクラスにのっかることにする
+	ここはあとで修正する*/
+
+	void AddTorch(int torchCount) { m_torchCount += torchCount; }
+
+	/**松明の本数を返す*/
+	int GetTorchCount()const { return m_torchCount; }
+
+	void UseTorch();
+
+
 private:
 	/**手に入れた魔法を全て覚えておくための一覧*/
 	std::vector<EnMagicType> m_magicTypes;
@@ -77,5 +90,9 @@ private:
 	int m_selectedSlot = 0;
 
 	bool m_isMagicListOpen = false;
+
+	/**あとで切り分ける松明のコード*/
+	int m_torchCount = 0;
+
 };
 

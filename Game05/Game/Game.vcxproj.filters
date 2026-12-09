@@ -86,6 +86,7 @@
     <ClCompile Include="Torch.cpp">
       <Filter>Character</Filter>
     </ClCompile>
+    <ClCompile Include="FloorTorch.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -155,5 +156,6 @@
     <ClInclude Include="Torch.h">
       <Filter>Character</Filter>
     </ClInclude>
+    <ClInclude Include="FloorTorch.h" />
   </ItemGroup>
 </Project>

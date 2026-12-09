@@ -11,6 +11,8 @@ class Player;
 class IEnemy;
 class TreasureChest;
 
+class FloorTorch;
+
 class Map :public IGameObject
 {
 public:
@@ -34,6 +36,8 @@ public:
 
 	/**この座標がゴールのマスならtrueを返す*/
 	bool IsGoalPosition(const Vector3&position)const;
+
+	void PlaceFloorTorch(const Vector3& position);
 
 private:
 
@@ -80,6 +84,8 @@ private:
 
 	/**敵に渡すためのPlayer(Map自身は使わない)*/
 	Player* m_player = nullptr;
+
+	std::vector<GOHandle<FloorTorch>>m_floorTorches;
 
 };
 

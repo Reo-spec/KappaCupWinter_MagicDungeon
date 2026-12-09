@@ -4,8 +4,15 @@
 #include "Player.h"
 #include "MagicManager.h"
 
-//宝箱とプレイヤーの距離
-static constexpr float OPEN_DISTANCE = 100.0f;//TODO仕様未定
+namespace
+{
+	//宝箱とプレイヤーの距離
+	static constexpr float OPEN_DISTANCE = 100.0f;//TODO仕様未定
+
+	static constexpr int TORCH_COUNT = 20;//TODO(仕様未定)
+
+}
+
 
 bool TreasureChest::Start() 
 {
@@ -83,7 +90,16 @@ void TreasureChest::Update()
 		m_openChest = true;
 
 		if (m_torch == true) {
+			
+			if (m_magicManager == nullptr) 
+			{
+				return;
+			}
+			
+			m_magicManager->AddTorch(20);
 			K2_LOG("たいまつの宝箱を開けた\n");
+
+
 		}
 		else {
 			

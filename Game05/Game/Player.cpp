@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Magic.h"
 #include "MagicManager.h"
+#include "Map.h"
 #include "Torch.h"
 
 namespace
@@ -70,24 +71,7 @@ void Player::UpdateAction() {
 		m_modelRender.SetAnimationSpeed(1.0f);
 	}
 	
-	bool isMagicListOpen = m_magicManager->IsMagicListOpen();
-
-	// たいまつの処理
-	{
-		if (g_pad[0]->IsTrigger(enButtonB) && isMagicListOpen == false) {
-			if (m_torch == nullptr) {
-				m_torch = std::make_unique<Torch>();
-			}
-			else
-			{
-				m_torch = nullptr;
-			}
-		}
-		if (m_torch) {
-			const Vector3 torchPosition = Vector3(m_position.x, m_position.y + 30.0f, m_position.z);
-			m_torch->Update(torchPosition);
-		}
-	}
+	m_isMagicListOpen = m_magicManager->IsMagicListOpen();
 
 	//移動処理。
 	Move();
@@ -95,11 +79,13 @@ void Player::UpdateAction() {
 	//回転処理。
 	Rotation();
 
+	isTorch();
+
 	//ローリング回避用のコード
 	//Rolling();
 
 
-	if (isMagicListOpen == false) 
+	if (m_isMagicListOpen == false) 
 	{
 		//魔法を打つために使用
 		ShotMagic();
@@ -242,6 +228,41 @@ void Player::Rolling()
 			m_position += dir*30.0f;
 			m_characterController.SetPosition(m_position);
 			m_modelRender.SetPosition(m_position);
+		}
+	}
+}
+
+
+void Player::isTorch() 
+{
+	// たいまつの処理
+	{
+		if (g_pad[0]->IsTrigger(enButtonB) && m_isMagicListOpen == false && m_magicManager->GetTorchCount() > 0) {
+			if (m_torch == nullptr) {
+				m_torch = std::make_unique<Torch>();
+			}
+			else
+			{
+				m_torch = nullptr;
+			}
+		}
+
+
+		if (g_pad[0]->IsTrigger(enButtonRB3) && m_isMagicListOpen == false && m_torch != nullptr) 
+		{
+			m_map->PlaceFloorTorch(m_position);
+
+			m_magicManager->UseTorch();
+
+			if (m_magicManager->GetTorchCount() == 0)
+			{
+				m_torch = nullptr;
+			}
+		}
+
+		if (m_torch) {
+			const Vector3 torchPosition = Vector3(m_position.x, m_position.y + 30.0f, m_position.z);
+			m_torch->Update(torchPosition);
 		}
 	}
 }
