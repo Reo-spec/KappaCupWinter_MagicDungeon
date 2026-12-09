@@ -9,6 +9,7 @@ enum class EnMagicType : uint8_t
 	Fire,
 	Ice,
 	Thunder,
+	Heal,
 	Max,
 	None
 };
@@ -46,6 +47,12 @@ struct AttackMagicStatus : public IMagicStatus
 };
 
 
+struct HealMagicStatus : IMagicStatus
+{
+	/**最大HPの何割か*/
+	float healRate = 0.0f;
+
+};
 
 
 /**

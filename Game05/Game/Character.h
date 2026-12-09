@@ -32,6 +32,8 @@ public:
 	//ダメージを受ける
 	void Damage(const AttackValue damage);
 
+	void Heal(const int heal);
+
 	Vector3 GetPosition()const { return m_position; }
 
 	/**HPバーが取得する*/

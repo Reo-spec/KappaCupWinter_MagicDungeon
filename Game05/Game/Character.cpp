@@ -57,6 +57,20 @@ void Character::Damage(const AttackValue damage)
 	
 }
 
+
+void Character::Heal(const int heal) 
+{
+	if (m_baseStatus.hp <= 0) {
+		return;
+	}
+
+	m_baseStatus.hp += heal;
+
+	if (m_baseStatus.maxHp <= m_baseStatus.hp) {    
+		m_baseStatus.hp = m_baseStatus.maxHp;
+	}
+}
+
 void Character::UpdateAction() 
 {
 	// 何もしない。行動の中身は子（Player など）の UpdateAction に書く

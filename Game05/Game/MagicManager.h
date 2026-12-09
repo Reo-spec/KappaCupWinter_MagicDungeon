@@ -63,6 +63,8 @@ public:
 
 	void UseTorch();
 
+	/**回復のステータスをとってくる*/
+	HealMagicStatus GetHealStatus()const { return m_healStatus; }
 
 private:
 	/**手に入れた魔法を全て覚えておくための一覧*/
@@ -93,6 +95,8 @@ private:
 
 	/**あとで切り分ける松明のコード*/
 	int m_torchCount = 0;
+
+	HealMagicStatus m_healStatus;
 
 };
 

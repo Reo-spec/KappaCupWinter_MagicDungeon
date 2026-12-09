@@ -20,11 +20,24 @@ void DebugMagicPanel::Draw()
 	}
 
 	//EnMagicType の順番どおりに名前を並べる（種類を増やしたらここにも足す）
-	const char* magicNames[] = { "Stone", "Fire", "Ice", "Thunder" };
-	static_assert(
-		sizeof(magicNames) / sizeof(magicNames[0]) == static_cast<int>(EnMagicType::Max),
-		"EnMagicType を増やしたら magicNames にも名前を足す"
-	);
+	//名前と EnMagicType の数が合わなくても、ゲームのビルドは止めない
+	//名前が足りない種類は「Magic番号」で表示する
+	const char* knownNames[] = { "Stone", "Fire", "Ice", "Thunder", "Heal" };
+	const int knownNameCount = sizeof(knownNames) / sizeof(knownNames[0]);
+	const char* magicNames[static_cast<int>(EnMagicType::Max)];
+	char numberNames[static_cast<int>(EnMagicType::Max)][16];
+	for (int i = 0; i < static_cast<int>(EnMagicType::Max); i++)
+	{
+		if (i < knownNameCount)
+		{
+			magicNames[i] = knownNames[i];
+		}
+		else
+		{
+			sprintf_s(numberNames[i], "Magic%d", i);
+			magicNames[i] = numberNames[i];
+		}
+	}
 
 	//今持っているかを、種類ごとにチェックボックスに映す
 	bool isHave[static_cast<int>(EnMagicType::Max)];

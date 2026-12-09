@@ -329,10 +329,29 @@ void Player::ShotMagic()
 			return;
 		}
 
+
+		if (currentMagic == EnMagicType::Heal)
+		{
+			int healHP = static_cast<int>(m_baseStatus.maxHp * m_magicManager->GetHealStatus().healRate);
+			Heal(healHP);
+			m_magicManager->UseMagic(currentMagic);
+
+			playerState = 2;
+			m_attackStateTimer = PLAYER_ATTACK_STATE_TIME;
+
+			EffectEmitter* effect = NewGO<EffectEmitter>(0, "effect");
+			effect->Init(GetMagicEffectNumber(EnMagicType::Heal));
+			effect->SetScale(50.0f);
+			effect->SetPosition(m_position);
+			effect->Play();
+
+			return;
+		}
+
 		//魔法の種類ごとにモデルとステータスを決める
 		const char* modelPath = m_magicManager->GetModelPath(currentMagic);
 		AttackMagicStatus status = m_magicManager->GetBaseStatus(currentMagic);
-	
+
 		AttackMagic* magic = NewGO<AttackMagic>(0, "magic");
 
 		if (magic == nullptr) {

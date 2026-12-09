@@ -34,6 +34,8 @@ bool MagicSelectUI::Start()
 	m_magicIconSprites[static_cast<int>(EnMagicType::Ice)].Init(m_magicManager->GetIconPath(EnMagicType::Ice), 64.0f, 64.0f);
 
 	m_magicIconSprites[static_cast<int>(EnMagicType::Thunder)].Init(m_magicManager->GetIconPath(EnMagicType::Thunder), 64.0f, 64.0f);
+
+	m_magicIconSprites[static_cast<int>(EnMagicType::Heal)].Init(m_magicManager->GetIconPath(EnMagicType::Heal), 64.0f, 64.0f);
 	
 	g_loadTimePanel.End("  MagicSelectUI::Start");
 	return true;
