@@ -52,7 +52,7 @@ namespace
 			"#.#.#.###.#.#.#####.#.###.#####",
 			"#.#...t...#.#.#...#.#...#.....#",
 			"#.#.#######.#.#.#.#.#.#######.#",
-			"#..f#F#.....#.#.#.#.#.......#.#",
+			"#..f#F#.....#H#.#.#.#.......#.#",
 			"###.#.#.###.###.#.#.###.#.#.#.#",
 			"#...#f#...#.....#.i.#...#.#t#.#",
 			"#.###.###.#O#########.###.#.#.#",
@@ -328,6 +328,17 @@ bool Map::Start()
 				tc->SetPosition(GetCellPosition(row, column));
 				tc->SetRotation(chestRotation);
 				tc->SetContents(EnMagicType::Thunder);
+				tc->SetMagicManager(m_magicManager);
+			}
+			if (mapText == 'H')
+			{
+				TreasureChest* tc = NewGO<TreasureChest>(0, "treasureChest");
+				GOHandle<TreasureChest> chestHandle;
+				chestHandle.Reset(tc);
+				m_treasureChest.push_back(chestHandle);
+				tc->SetPosition(GetCellPosition(row, column));
+				tc->SetRotation(chestRotation);
+				tc->SetContents(EnMagicType::Heal);
 				tc->SetMagicManager(m_magicManager);
 			}
 			if (mapText == 'L')
