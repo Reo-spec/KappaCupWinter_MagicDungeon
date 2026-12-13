@@ -80,6 +80,9 @@
     <ClCompile Include="HpBarUI.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="HpBarGlow.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
     <ClCompile Include="MagicInfluence.cpp">
       <Filter>Magic</Filter>
     </ClCompile>
@@ -151,6 +154,9 @@
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="HpBarUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="HpBarGlow.h">
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="MagicInfluence.h">

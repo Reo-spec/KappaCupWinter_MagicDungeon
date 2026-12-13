@@ -234,6 +234,7 @@
     <ClCompile Include="GameCamera.cpp" />
     <ClCompile Include="HpBar.cpp" />
     <ClCompile Include="HpBarUI.cpp" />
+    <ClCompile Include="HpBarGlow.cpp" />
     <ClCompile Include="Magic.cpp" />
     <ClCompile Include="MagicInfluence.cpp" />
     <ClCompile Include="MagicListUI.cpp" />
@@ -269,6 +270,7 @@
     <ClInclude Include="GameCamera.h" />
     <ClInclude Include="HpBar.h" />
     <ClInclude Include="HpBarUI.h" />
+    <ClInclude Include="HpBarGlow.h" />
     <ClInclude Include="Magic.h" />
     <ClInclude Include="MagicInfluence.h" />
     <ClInclude Include="MagicListUI.h" />
