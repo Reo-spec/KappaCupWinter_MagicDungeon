@@ -8,7 +8,7 @@ namespace
 	static constexpr float LIST_WIDTH = 256.0f;
 	static constexpr float LIST_HEIGHT = 64.0f;
 	static constexpr float LIST_POS_X = -700.0f;
-	static constexpr float LIST_POS_Y = -110.0f;
+	static constexpr float LIST_POS_Y = -80.0f;
 
 	static constexpr float ICON_SIZE = 64.0f;
 }
