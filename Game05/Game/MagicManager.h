@@ -66,6 +66,9 @@ public:
 	/**回復のステータスをとってくる*/
 	HealMagicStatus GetHealStatus()const { return m_healStatus; }
 
+	/**クールダウンがどこまで進んだかをカウントする*/
+	float GetCoolDownRate(EnMagicType magicType)const;
+
 private:
 	/**手に入れた魔法を全て覚えておくための一覧*/
 	std::vector<EnMagicType> m_magicTypes;

@@ -23,19 +23,19 @@ MagicSelectUI::~MagicSelectUI()
 bool MagicSelectUI::Start()
 {
 	g_loadTimePanel.Begin("  MagicSelectUI::Start");
-	m_baseSpriteRender.Init("Assets/MagicIcon/BaseMagicCircle.dds", 270.0f, 270.0f);
+	m_baseSpriteRender.Init("Assets/MagicIcon/BaseMagicCircle.dds", 324.0f, 324.0f);
 	m_baseSpriteRender.SetPosition(m_centerPosition);
 	m_baseSpriteRender.Update();
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Stone)].Init(m_magicManager->GetIconPath(EnMagicType::Stone), 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Stone)].Init(m_magicManager->GetIconPath(EnMagicType::Stone), 77.0f);
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Fire)].Init(m_magicManager->GetIconPath(EnMagicType::Fire), 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Fire)].Init(m_magicManager->GetIconPath(EnMagicType::Fire), 77.0f);
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Ice)].Init(m_magicManager->GetIconPath(EnMagicType::Ice), 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Ice)].Init(m_magicManager->GetIconPath(EnMagicType::Ice), 77.0f);
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Thunder)].Init(m_magicManager->GetIconPath(EnMagicType::Thunder), 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Thunder)].Init(m_magicManager->GetIconPath(EnMagicType::Thunder), 77.0f);
 
-	m_magicIconSprites[static_cast<int>(EnMagicType::Heal)].Init(m_magicManager->GetIconPath(EnMagicType::Heal), 64.0f, 64.0f);
+	m_magicIconSprites[static_cast<int>(EnMagicType::Heal)].Init(m_magicManager->GetIconPath(EnMagicType::Heal), 77.0f);
 	
 	g_loadTimePanel.End("  MagicSelectUI::Start");
 	return true;
@@ -91,6 +91,7 @@ void MagicSelectUI::Update()
 		pos.z = m_centerPosition.z;
 
 		m_magicIconSprites[static_cast<int>(magicType)].SetPosition(pos);
+		m_magicIconSprites[static_cast<int>(magicType)].SetCoolDownRate(m_magicManager->GetCoolDownRate(magicType));
 		m_magicIconSprites[static_cast<int>(magicType)].Update();
 	}
 }

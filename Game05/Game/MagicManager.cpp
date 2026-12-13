@@ -189,6 +189,28 @@ bool MagicManager::IsReady(EnMagicType magicType)const {
 }
 
 
+float MagicManager::GetCoolDownRate(EnMagicType magicType)const 
+{
+	float coolDownTimer = m_coolDownTimer[static_cast<int>(magicType)];
+
+	if (coolDownTimer <= 0.0f) {
+		return 1.0f;
+	}
+
+	/**その魔法の最大待ち時間を取り出す*/
+	float maxCoolDown = 0.0f;
+	if (magicType == EnMagicType::Heal) {
+		maxCoolDown = m_healStatus.m_maxCoolDown;
+	}
+	else {
+		maxCoolDown = m_baseStatus[static_cast<int>(magicType)].m_maxCoolDown;
+	}
+
+	/**残り割合を1から引いて、進んだ割合で計算する*/
+	return 1.0f - coolDownTimer / maxCoolDown;
+}
+
+
 void MagicManager::UseMagic(EnMagicType magicType) 
 {
 	if (magicType == EnMagicType::Heal) {

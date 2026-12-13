@@ -80,6 +80,9 @@
     <ClCompile Include="HpBarUI.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="CoolDownIcon.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
     <ClCompile Include="HpBarGlow.cpp">
       <Filter>UI</Filter>
     </ClCompile>
@@ -154,6 +157,9 @@
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="HpBarUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="CoolDownIcon.h">
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="HpBarGlow.h">

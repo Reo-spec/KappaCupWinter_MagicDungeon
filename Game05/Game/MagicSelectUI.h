@@ -1,6 +1,7 @@
 ﻿#pragma once
 /**前方宣言だけだとわからないことが出たためファイルを読みこむ*/
 #include "Magic.h"
+#include "CoolDownIcon.h"
 class MagicManager;
 
 class MagicSelectUI :public IGameObject
@@ -23,7 +24,7 @@ private:
 
 	//UIの中心位置と半径の設定
 	Vector3 m_centerPosition = Vector3(-700.0f, -300.0f,0.0f);
-	float m_radius = 80.0f;
+	float m_radius = 96.0f;
 
 	//角度管理をする(ラジアン)
 	float m_currentAngle = 1.5708f;
@@ -31,8 +32,8 @@ private:
 
 	SpriteRender m_baseSpriteRender;
 
-	/**魔法の種類ごとのアイコンの絵にしている*/
-	SpriteRender m_magicIconSprites[static_cast<int>(EnMagicType::Max)];
+	/**魔法の種類ごとのアイコンの絵にしている（円形クールダウンつき）*/
+	CoolDownIcon m_magicIconSprites[static_cast<int>(EnMagicType::Max)];
 
 	MagicManager* m_magicManager = nullptr;
 
