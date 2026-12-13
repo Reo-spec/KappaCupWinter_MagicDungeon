@@ -12,6 +12,8 @@ namespace
 
 	static constexpr int TORCH_COUNT = 20;//TODO(仕様未定)
 
+	static constexpr int OPEN_EFFECT_NUMBER = static_cast<int>(EnMagicType::Max) * 2 + 1;
+
 }
 
 
@@ -41,6 +43,8 @@ bool TreasureChest::Start()
 	m_chestCollisionRender.Update();
 
 	m_chestCollision.CreateFromModel(m_chestCollisionRender.GetModel(), m_chestCollisionRender.GetModel().GetWorldMatrix());
+
+	EffectEngine::GetInstance()->ResistEffect(OPEN_EFFECT_NUMBER, u"Assets/effect/chestOpen.efk");
 
 	//仕方なくFindGOを採用βで変更の可能性もある
 	m_player = FindGO<Player>("player");
@@ -94,6 +98,11 @@ void TreasureChest::Update()
 
 	if (diff < OPEN_DISTANCE && g_pad[0]->IsTrigger(enButtonA)) {
 		m_openChest = true;
+
+		EffectEmitter* openEffect = NewGO<EffectEmitter>(0);
+		openEffect->Init(OPEN_EFFECT_NUMBER);
+		openEffect->SetPosition(m_position);
+		openEffect->Play();
 
 		if (m_torch == true) {
 			
