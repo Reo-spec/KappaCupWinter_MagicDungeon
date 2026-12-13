@@ -3,6 +3,7 @@
 #include "TreasureChest.h"
 #include "Player.h"
 #include "MagicManager.h"
+#include "PressAUI.h"
 
 namespace
 {
@@ -84,6 +85,11 @@ void TreasureChest::Update()
 
 	if (m_magicManager != nullptr && m_magicManager->IsMagicListOpen()) {
 		return;
+	}
+
+	if (diff < OPEN_DISTANCE && m_pressAUI != nullptr) 
+	{
+		m_pressAUI->ShowPressA();
 	}
 
 	if (diff < OPEN_DISTANCE && g_pad[0]->IsTrigger(enButtonA)) {

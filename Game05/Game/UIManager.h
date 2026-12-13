@@ -5,6 +5,7 @@ class Player;
 class MagicSelectUI;
 class HpBarUI;
 class MagicListUI;
+class PressAUI;
 
 class UIManager:public IGameObject
 {
@@ -20,6 +21,9 @@ public:
 	void SetMagicManager(MagicManager* magicManager);
 	void SetPlayer(Player* player);
 
+	/**ポインタで返す*/
+	PressAUI* GetPressA()const { return m_pressAUI; }
+
 private:
 
 	MagicManager* m_magicManager = nullptr;
@@ -28,4 +32,6 @@ private:
 	MagicSelectUI* m_magicSelectUI = nullptr;
 	HpBarUI* m_hpBarUI = nullptr;
 	MagicListUI* m_magicListUI = nullptr;
+	PressAUI* m_pressAUI = nullptr;
+
 };

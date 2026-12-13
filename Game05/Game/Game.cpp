@@ -50,6 +50,13 @@ bool Game::Start()
 	m_uiManager->SetMagicManager(&m_magicManager);
 	m_uiManager->SetPlayer(m_player);
 
+
+	/**セッターゲッターの使い方のわかりやすい例
+	次からの説明に使えるかも*/
+	PressAUI* isPressA = m_uiManager->GetPressA();
+	m_map->SetPressA(isPressA);
+
+
 	/**デバッグGUI：魔法を持つ・持たないを切り替えるパネル（中身は DebugMagicPanel）*/
 	m_debugMagicPanel.Init(&m_magicManager);
 

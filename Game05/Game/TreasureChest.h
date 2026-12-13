@@ -3,6 +3,7 @@
 
 class Player;
 class MagicManager;
+class PressAUI;
 
 class TreasureChest:public IGameObject
 {
@@ -25,6 +26,8 @@ public:
 	/**セッター*/
 	void SetMagicManager(MagicManager* magicManager) { m_magicManager = magicManager; }
 
+	void SetPressA(PressAUI* pressAUI) { m_pressAUI = pressAUI; }
+
 protected:
 
 private:
@@ -45,5 +48,6 @@ private:
 
 	Player* m_player = nullptr;
 	MagicManager* m_magicManager = nullptr;
+	PressAUI* m_pressAUI = nullptr;
 };
 

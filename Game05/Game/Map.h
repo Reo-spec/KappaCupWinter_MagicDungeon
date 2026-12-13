@@ -12,6 +12,7 @@ class IEnemy;
 class TreasureChest;
 
 class FloorTorch;
+class PressAUI;
 
 class Map :public IGameObject
 {
@@ -38,6 +39,8 @@ public:
 	bool IsGoalPosition(const Vector3&position)const;
 
 	void PlaceFloorTorch(const Vector3& position);
+
+	void SetPressA(PressAUI* pressAUI) { m_pressAUI = pressAUI; }
 
 private:
 
@@ -86,6 +89,8 @@ private:
 	Player* m_player = nullptr;
 
 	std::vector<GOHandle<FloorTorch>>m_floorTorches;
+
+	PressAUI* m_pressAUI = nullptr;
 
 };
 

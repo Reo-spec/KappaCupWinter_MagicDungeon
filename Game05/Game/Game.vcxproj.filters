@@ -90,6 +90,9 @@
       <Filter>Character</Filter>
     </ClCompile>
     <ClCompile Include="FloorTorch.cpp" />
+    <ClCompile Include="PressAUI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -163,5 +166,8 @@
       <Filter>Character</Filter>
     </ClInclude>
     <ClInclude Include="FloorTorch.h" />
+    <ClInclude Include="PressAUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

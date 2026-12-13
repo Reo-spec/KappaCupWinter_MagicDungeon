@@ -294,6 +294,7 @@ bool Map::Start()
 				tc->SetRotation(chestRotation);
 				tc->SetContents(EnMagicType::Stone);
 				tc->SetMagicManager(m_magicManager);
+				tc->SetPressA(m_pressAUI);
 			}
 			if (mapText == 'F')
 			{
@@ -306,6 +307,7 @@ bool Map::Start()
 				tc->SetRotation(chestRotation);
 				tc->SetContents(EnMagicType::Fire);
 				tc->SetMagicManager(m_magicManager);
+				tc->SetPressA(m_pressAUI);
 			}
 			if (mapText == 'I') 
 			{
@@ -318,6 +320,7 @@ bool Map::Start()
 				tc->SetRotation(chestRotation);
 				tc->SetContents(EnMagicType::Ice);
 				tc->SetMagicManager(m_magicManager);
+				tc->SetPressA(m_pressAUI);
 			}
 			if (mapText == 'T')
 			{
@@ -329,6 +332,7 @@ bool Map::Start()
 				tc->SetRotation(chestRotation);
 				tc->SetContents(EnMagicType::Thunder);
 				tc->SetMagicManager(m_magicManager);
+				tc->SetPressA(m_pressAUI);
 			}
 			if (mapText == 'H')
 			{
@@ -340,6 +344,7 @@ bool Map::Start()
 				tc->SetRotation(chestRotation);
 				tc->SetContents(EnMagicType::Heal);
 				tc->SetMagicManager(m_magicManager);
+				tc->SetPressA(m_pressAUI);
 			}
 			if (mapText == 'L')
 			{
@@ -352,6 +357,7 @@ bool Map::Start()
 				tc->SetRotation(chestRotation);
 				tc->SetTorch();
 				tc->SetMagicManager(m_magicManager);
+				tc->SetPressA(m_pressAUI);
 			}
 			
 			/**迷路の文字から敵の種類を調べて、敵のマスなら敵を作る*/

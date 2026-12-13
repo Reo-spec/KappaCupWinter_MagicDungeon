@@ -3,12 +3,14 @@
 #include "MagicSelectUI.h"
 #include "HpBarUI.h"
 #include "MagicListUI.h"
+#include "PressAUI.h"
 
 UIManager::UIManager()
 {
 	m_magicSelectUI = NewGO<MagicSelectUI>(0, "magicSelectUI");
 	m_hpBarUI = NewGO<HpBarUI>(0, "hpBarUI");
 	m_magicListUI = NewGO<MagicListUI>(0, "magicListUI");
+	m_pressAUI = NewGO<PressAUI>(0, "pressAUI");
 }
 
 UIManager::~UIManager()
@@ -16,6 +18,7 @@ UIManager::~UIManager()
 	DeleteGO(m_magicSelectUI);
 	DeleteGO(m_hpBarUI);
 	DeleteGO(m_magicListUI);
+	DeleteGO(m_pressAUI);
 }
 
 void UIManager::Update()
