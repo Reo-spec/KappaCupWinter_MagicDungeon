@@ -1,0 +1,40 @@
+﻿#include "stdafx.h"
+#include "UIManager.h"
+#include "MagicSelectUI.h"
+#include "HpBarUI.h"
+#include "MagicListUI.h"
+
+UIManager::UIManager()
+{
+	m_magicSelectUI = NewGO<MagicSelectUI>(0, "magicSelectUI");
+	m_hpBarUI = NewGO<HpBarUI>(0, "hpBarUI");
+	m_magicListUI = NewGO<MagicListUI>(0, "magicListUI");
+}
+
+UIManager::~UIManager()
+{
+	DeleteGO(m_magicSelectUI);
+	DeleteGO(m_hpBarUI);
+	DeleteGO(m_magicListUI);
+}
+
+void UIManager::Update()
+{
+}
+
+void UIManager::Render(RenderContext& rc)
+{
+}
+
+void UIManager::SetMagicManager(MagicManager* magicManager)
+{
+	m_magicManager = magicManager;
+	m_magicSelectUI->SetMagicManager(m_magicManager);
+	m_magicListUI->SetMagicManager(m_magicManager);
+}
+
+void UIManager::SetPlayer(Player* player)
+{
+	m_player = player;
+	m_hpBarUI->SetPlayer(m_player);
+}

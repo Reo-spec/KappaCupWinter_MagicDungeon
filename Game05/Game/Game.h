@@ -10,10 +10,7 @@ class Player;
 class Map;
 class GameCamera;
 class Clear;
-//仮実装UIManagerが出来次第移動
-class MagicSelectUI;
-class HpBarUI;
-class MagicListUI;
+class UIManager;
 
 class Game : public IGameObject
 {
@@ -30,15 +27,12 @@ private:
 	Map* m_map=nullptr;
 	Player* m_player=nullptr;
 	GameCamera* m_gameCamera=nullptr;
-	MagicSelectUI* m_msUI=nullptr;
 
 	MagicManager m_magicManager;
 
 	Clear* m_clear = nullptr;
 
-	HpBarUI* m_hpBarUI = nullptr ;
-
-	MagicListUI* m_magicListUI = nullptr;
+	UIManager* m_uiManager = nullptr;
 	/**デバッグGUIの魔法のパネル（F1 → メニューの Game → Magic で開く）*/
 	DebugMagicPanel m_debugMagicPanel;
 };

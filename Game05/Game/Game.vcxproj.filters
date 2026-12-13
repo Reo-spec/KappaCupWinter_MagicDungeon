@@ -51,6 +51,9 @@
     <ClCompile Include="MagicSelectUI.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="UIManager.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
     <ClCompile Include="Character.cpp">
       <Filter>Character</Filter>
     </ClCompile>
@@ -113,6 +116,9 @@
       <Filter>Magic</Filter>
     </ClInclude>
     <ClInclude Include="MagicSelectUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UIManager.h">
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="Character.h">
