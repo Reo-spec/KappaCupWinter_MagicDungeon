@@ -295,6 +295,7 @@ bool Map::Start()
 				tc->SetContents(EnMagicType::Stone);
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
+				tc->SetItemLog(m_itemLogUI);
 			}
 			if (mapText == 'F')
 			{
@@ -308,6 +309,7 @@ bool Map::Start()
 				tc->SetContents(EnMagicType::Fire);
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
+				tc->SetItemLog(m_itemLogUI);
 			}
 			if (mapText == 'I') 
 			{
@@ -321,6 +323,7 @@ bool Map::Start()
 				tc->SetContents(EnMagicType::Ice);
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
+				tc->SetItemLog(m_itemLogUI);
 			}
 			if (mapText == 'T')
 			{
@@ -333,6 +336,7 @@ bool Map::Start()
 				tc->SetContents(EnMagicType::Thunder);
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
+				tc->SetItemLog(m_itemLogUI);
 			}
 			if (mapText == 'H')
 			{
@@ -345,8 +349,12 @@ bool Map::Start()
 				tc->SetContents(EnMagicType::Heal);
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
+				tc->SetItemLog(m_itemLogUI);
 			}
-			if (mapText == 'L')
+
+
+
+if (mapText == 'L')
 			{
 				//たいまつの宝箱（α版では開けたらログを出すだけ）
 				TreasureChest* tc = NewGO<TreasureChest>(0, "treasureChest");
@@ -358,6 +366,7 @@ bool Map::Start()
 				tc->SetTorch();
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
+				tc->SetItemLog(m_itemLogUI);
 			}
 			
 			/**迷路の文字から敵の種類を調べて、敵のマスなら敵を作る*/

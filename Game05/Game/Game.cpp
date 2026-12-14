@@ -56,6 +56,9 @@ bool Game::Start()
 	PressAUI* isPressA = m_uiManager->GetPressA();
 	m_map->SetPressA(isPressA);
 
+	/**宝箱を開けたときのログも、PRESS (A) と同じ道（Game → Map → 宝箱）で渡す*/
+	m_map->SetItemLog(m_uiManager->GetItemLog());
+
 
 	/**デバッグGUI：魔法を持つ・持たないを切り替えるパネル（中身は DebugMagicPanel）*/
 	m_debugMagicPanel.Init(&m_magicManager);

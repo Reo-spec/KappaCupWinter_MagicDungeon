@@ -105,6 +105,9 @@
     <ClCompile Include="ExplanationUI.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="ItemLogUI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -191,6 +194,9 @@
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="ExplanationUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="ItemLogUI.h">
       <Filter>UI</Filter>
     </ClInclude>
   </ItemGroup>

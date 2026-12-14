@@ -6,6 +6,7 @@
 #include "PressAUI.h"
 #include "TorchCountUI.h"
 #include "ExplanationUI.h"
+#include "ItemLogUI.h"
 
 UIManager::UIManager()
 {
@@ -15,6 +16,7 @@ UIManager::UIManager()
 	m_pressAUI = NewGO<PressAUI>(0, "pressAUI");
 	m_torchCountUI = NewGO<TorchCountUI>(0, "torchCountUI");
 	m_explanationUI = NewGO<ExplanationUI>(0, "explanationUI");
+	m_itemLogUI = NewGO<ItemLogUI>(0, "itemLogUI");
 }
 
 UIManager::~UIManager()
@@ -25,6 +27,7 @@ UIManager::~UIManager()
 	DeleteGO(m_pressAUI);
 	DeleteGO(m_torchCountUI);
 	DeleteGO(m_explanationUI);
+	DeleteGO(m_itemLogUI);
 }
 
 void UIManager::Update()

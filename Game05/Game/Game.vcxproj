@@ -230,6 +230,7 @@
     <ClCompile Include="DebugMagicPanel.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="ExplanationUI.cpp" />
+    <ClCompile Include="ItemLogUI.cpp" />
     <ClCompile Include="FloorTorch.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameCamera.cpp" />
@@ -269,6 +270,7 @@
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="EnemyType.h" />
     <ClInclude Include="ExplanationUI.h" />
+    <ClInclude Include="ItemLogUI.h" />
     <ClInclude Include="FloorTorch.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameCamera.h" />

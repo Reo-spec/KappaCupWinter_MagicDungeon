@@ -13,6 +13,7 @@ class TreasureChest;
 
 class FloorTorch;
 class PressAUI;
+class ItemLogUI;
 
 class Map :public IGameObject
 {
@@ -41,6 +42,9 @@ public:
 	void PlaceFloorTorch(const Vector3& position);
 
 	void SetPressA(PressAUI* pressAUI) { m_pressAUI = pressAUI; }
+
+	/**宝箱を作るときに渡すため、手に入れたもののログを受け取る*/
+	void SetItemLog(ItemLogUI* itemLogUI) { m_itemLogUI = itemLogUI; }
 
 private:
 
@@ -91,6 +95,7 @@ private:
 	std::vector<GOHandle<FloorTorch>>m_floorTorches;
 
 	PressAUI* m_pressAUI = nullptr;
+	ItemLogUI* m_itemLogUI = nullptr;
 
 };
 

@@ -4,6 +4,7 @@
 #include "Player.h"
 #include "MagicManager.h"
 #include "PressAUI.h"
+#include "ItemLogUI.h"
 
 namespace
 {
@@ -77,7 +78,7 @@ void TreasureChest::SetTorch()
 	m_torch = true;
 }
 
-void TreasureChest::Update() 
+void TreasureChest::Update()
 {
 	if (m_player == nullptr) {
 		return;
@@ -120,6 +121,11 @@ void TreasureChest::Update()
 			m_magicManager->AddTorch(20);
 			K2_LOG("たいまつの宝箱を開けた\n");
 
+			if (m_itemLogUI != nullptr)
+			{
+				m_itemLogUI->AddTorchLog(TORCH_COUNT);
+			}
+
 
 		}
 		else {
@@ -130,6 +136,11 @@ void TreasureChest::Update()
 
 			m_magicManager->AddMagic(m_magicType);
 			K2_LOG("魔法を手に入れた:%d\n", static_cast<int>(m_magicType));
+
+			if (m_itemLogUI != nullptr)
+			{
+				m_itemLogUI->AddMagicLog(m_magicType);
+			}
 			K2_LOG("スロット0に魔法をセットした:%d\n", static_cast<int>(m_magicManager->GetNumberISlot(0)));
 		}
 	}

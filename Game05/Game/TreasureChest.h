@@ -4,6 +4,7 @@
 class Player;
 class MagicManager;
 class PressAUI;
+class ItemLogUI;
 
 class TreasureChest:public IGameObject
 {
@@ -28,6 +29,9 @@ public:
 
 	void SetPressA(PressAUI* pressAUI) { m_pressAUI = pressAUI; }
 
+	/**開けたときに、手に入れたものをログに出すため*/
+	void SetItemLog(ItemLogUI* itemLogUI) { m_itemLogUI = itemLogUI; }
+
 protected:
 
 private:
@@ -49,5 +53,6 @@ private:
 	Player* m_player = nullptr;
 	MagicManager* m_magicManager = nullptr;
 	PressAUI* m_pressAUI = nullptr;
+	ItemLogUI* m_itemLogUI = nullptr;
 };
 
