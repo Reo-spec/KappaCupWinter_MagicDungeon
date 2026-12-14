@@ -12,6 +12,9 @@ namespace
 
 	static constexpr int TORCH_COUNT = 20;//TODO(仕様未定)
 
+	/**PRESS (A) を出す高さ（宝箱の床からの高さ。宝箱の高さは 76 くらい）*/
+	static constexpr float PRESSA_HEIGHT = 110.0f;//TODO(仕様未定)
+
 	static constexpr int OPEN_EFFECT_NUMBER = static_cast<int>(EnMagicType::Max) * 2 + 1;
 
 }
@@ -93,7 +96,10 @@ void TreasureChest::Update()
 
 	if (diff < OPEN_DISTANCE && m_pressAUI != nullptr) 
 	{
-		m_pressAUI->ShowPressA();
+		/**宝箱の上の「世界の座標」を渡す*/
+		Vector3 pressAPosition = m_position;
+		pressAPosition.y += PRESSA_HEIGHT;
+		m_pressAUI->ShowPressA(pressAPosition);
 	}
 
 	if (diff < OPEN_DISTANCE && g_pad[0]->IsTrigger(enButtonA)) {

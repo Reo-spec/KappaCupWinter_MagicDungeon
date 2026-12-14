@@ -12,7 +12,8 @@ public:
 	void Update()override;
 	void Render(RenderContext& rc)override;
 
-	void ShowPressA();
+	/**worldPosition は PRESS (A) を出したい所の「世界の座標」*/
+	void ShowPressA(const Vector3& worldPosition);
 
 private:
 

@@ -35,7 +35,22 @@ void PressAUI::Render(RenderContext& rc)
 
 }
 
-void PressAUI::ShowPressA()
+void PressAUI::ShowPressA(const Vector3& worldPosition)
 {
+	/**カメラの後ろにあるときは出さない（敵の HP バーと同じ内積の確かめ方）*/
+	Vector3 direction = worldPosition - g_camera3D->GetPosition();
+	float dot = direction.Dot(g_camera3D->GetForward());
+
+	if (dot <= 0.0f) {
+		return;
+	}
+
+	/**世界の座標を「画面の座標」に直す*/
+	Vector2 screenPosition;
+	g_camera3D->CalcScreenPositionFromWorldPosition(screenPosition, worldPosition);
+
+	m_showSpriteRender.SetPosition(Vector3(screenPosition.x, screenPosition.y, 0.0f));
+	m_showSpriteRender.Update();
+
 	m_isShowPressA = true;
 }
