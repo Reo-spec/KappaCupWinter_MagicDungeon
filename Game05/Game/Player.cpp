@@ -329,7 +329,8 @@ void Player::ShotMagic()
 			return;
 		}
 
-
+		/**ここが構造的に変
+		魔法で管理しなければいけないエフェクトもここで出しているから*/
 		if (currentMagic == EnMagicType::Heal)
 		{
 			int healHP = static_cast<int>(m_baseStatus.maxHp * m_magicManager->GetHealStatus().healRate);
