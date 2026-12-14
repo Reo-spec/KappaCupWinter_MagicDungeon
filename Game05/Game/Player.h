@@ -18,6 +18,8 @@ public:
 	/**MagicManagerをいれるもの*/
 	void SetMagicManager(MagicManager* magicManager) { m_magicManager = magicManager; }
 
+	/**手に持つたいまつも描く*/
+	void Render(RenderContext& rc)override;
 
 private:
 
@@ -61,6 +63,9 @@ private:
 	//更新処理。
 	void UpdateAction()override;
 
+	/**手に持つたいまつを、手の骨に合わせる*/
+	void UpdateAfterModel()override;
+
 	/**死んだときの処理*/
 	void Die()override;
 
@@ -76,6 +81,9 @@ private:
 	bool m_isMagicListOpen = false;
 
 	std::unique_ptr<Torch> m_torch = nullptr;
+
+	/**たいまつを持つ左手の骨の番号*/
+	int m_handBoneId = -1;
 
 };
 

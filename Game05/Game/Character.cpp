@@ -36,6 +36,9 @@ void Character::Update()
 	//絵描きの更新処理。
 	m_modelRender.Update();
 
+	/**骨を使う処理（手に持つたいまつなど）*/
+	UpdateAfterModel();
+
 }
 
 void Character::Damage(const AttackValue damage)

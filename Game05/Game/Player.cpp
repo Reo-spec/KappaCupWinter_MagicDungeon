@@ -41,6 +41,9 @@ Player::Player() {
 	//ユニティちゃんのモデルを読み込む。
 	m_modelRender.Init("Assets/modelData/wizard.tkm", animationClips, enAnimationClip_Num, enModelUpAxisZ);
 
+	/**たいまつを持つ左手の骨を探しておく*/
+	m_handBoneId = m_modelRender.FindBoneID(L"hand_L");
+
 	//キャラコンを初期化する。
 	m_characterController.Init(25.0f, 75.0f, m_position);
 
@@ -53,9 +56,33 @@ Player::Player() {
 	m_magicInfluence.SetBaseFrozenTime(PLAYER_BASE_FROZEN_TIME);
 }
 
-Player::~Player() 
+Player::~Player()
 {
 
+}
+
+void Player::Render(RenderContext& rc)
+{
+	/**親（Character）の Render で、モデルを描く*/
+	Character::Render(rc);
+
+	/**点滅しているときは、体といっしょに消える*/
+	if (m_torch != nullptr && m_isActiveRender) {
+		m_torch->Draw(rc);
+	}
+}
+
+void Player::UpdateAfterModel()
+{
+	/**手の骨は m_modelRender.Update() で動くので、たいまつはそのあとで手に合わせる*/
+	if (m_torch != nullptr) {
+		/**走り（ステート 3）のときは、手首の回りを和らげる*/
+		bool isRun = false;
+		if (playerState == 3) {
+			isRun = true;
+		}
+		m_torch->UpdateHand(m_modelRender.GetBone(m_handBoneId), isRun);
+	}
 }
 
 void Player::UpdateAction() {

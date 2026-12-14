@@ -47,6 +47,9 @@ protected:
 
 	virtual void UpdateAction();
 
+	/**モデルを更新したあと（骨が動いたあと）にする処理*/
+	virtual void UpdateAfterModel() {}
+
 	virtual void Die();
 
 	void MoveAction();
