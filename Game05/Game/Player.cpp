@@ -18,6 +18,19 @@ namespace
 
 	/**playerが1回目に凍る時間の長さ*/
 	static constexpr float PLAYER_BASE_FROZEN_TIME = 1.0f;//TODO(仕様未定)
+
+	/**スタート画面で魔法を撃ってから、手を照らしておく時間*/
+	static constexpr float START_HAND_LIGHT_TIME = 1.0f;//TODO(仕様未定)
+
+	/**スタート画面で魔法がねらう所（足もとから、この長さだけ前で、この高さ。目の高さにして、通路の奥の真ん中へ飛ばす）*/
+	static constexpr float START_MAGIC_AIM_LENGTH = 500.0f;//TODO(仕様未定)
+	static constexpr float START_MAGIC_AIM_HEIGHT = 116.0f;//TODO(仕様未定)
+
+	/**魔法のエフェクトは、渡した位置よりこの高さだけ上に出る（Magic.cpp の MAGIC_COLLISION_OFFSET と同じ値）。杖の先に出すため、その分下げて渡す*/
+	static constexpr float MAGIC_EFFECT_HEIGHT = 25.0f;
+
+	/**スタート画面のたいまつの光の位置（左手から、この高さだけ上。炎のあたり）*/
+	static constexpr float START_TORCH_LIGHT_HEIGHT = 30.0f;//TODO(仕様未定)
 }
 
 Player::Player() {
@@ -63,6 +76,22 @@ Player::~Player()
 
 void Player::Render(RenderContext& rc)
 {
+	/**スタート画面は、一人称の腕と、手に持つたいまつだけ。光がないときは描かない*/
+	if (m_scene == EnScene::Start) {
+		if (IsHandLit()) {
+			m_firstPersonArms.Draw(rc);
+			if (m_torch != nullptr) {
+				m_torch->Draw(rc);
+			}
+		}
+		return;
+	}
+
+	/**カメラが引いている途中までは、体もたいまつも描かない*/
+	if (m_isHideBody) {
+		return;
+	}
+
 	/**親（Character）の Render で、モデルを描く*/
 	Character::Render(rc);
 
@@ -74,6 +103,20 @@ void Player::Render(RenderContext& rc)
 
 void Player::UpdateAfterModel()
 {
+	/**スタート画面は、一人称の腕を体と同じ場所に置き、たいまつはその左手に持たせる*/
+	if (m_scene == EnScene::Start) {
+		m_firstPersonArms.Update(m_position, m_rotation);
+
+		if (m_torch != nullptr) {
+			m_torch->UpdateHand(m_firstPersonArms.GetTorchHandBone(), false);
+
+			Vector3 lightPosition = m_firstPersonArms.GetTorchHandPosition();
+			lightPosition.y += START_TORCH_LIGHT_HEIGHT;
+			m_torch->Update(lightPosition);
+		}
+		return;
+	}
+
 	/**手の骨は m_modelRender.Update() で動くので、たいまつはそのあとで手に合わせる*/
 	if (m_torch != nullptr) {
 		/**走り（ステート 3）のときは、手首の回りを和らげる*/
@@ -86,7 +129,20 @@ void Player::UpdateAfterModel()
 }
 
 void Player::UpdateAction() {
-	
+
+	if (m_scene == EnScene::Start)
+	{
+		UpdateStartScene();
+		return;
+	}
+
+	/**カメラが引いている間は動けない*/
+	if (m_scene == EnScene::CameraChange)
+	{
+		m_modelRender.PlayAnimation(enAnimationClip_Idle);
+		return;
+	}
+
 	if (m_magicInfluence.IsFrozen()) 
 	{
 		m_modelRender.SetAnimationSpeed(0.0f);
@@ -424,4 +480,99 @@ void Player::Die()
 	/**燃えたまま復活しないように戻している
 	関数にする理由は、Playerが直接触れないようにするため*/
 	m_magicInfluence.ClearInfluence();
+}
+
+void Player::SetScene(const EnScene scene)
+{
+	m_scene = scene;
+
+	/**スタート画面で付けたたいまつは、カメラが引き始めたら消す*/
+	if (scene == EnScene::CameraChange)
+	{
+		m_torch = nullptr;
+	}
+}
+
+bool Player::IsHandLit()const
+{
+	if (m_torch != nullptr)
+	{
+		return true;
+	}
+	if (m_handLightTimer > 0.0f)
+	{
+		return true;
+	}
+	return false;
+}
+
+void Player::UpdateStartScene()
+{
+	/**体は隠しているが、カメラが引いたときに見えるので、正面を向いて待つ*/
+	m_rotation.SetRotationYFromDirectionXZ(START_SCENE_FORWARD);
+	m_modelRender.SetRotation(m_rotation);
+	m_modelRender.PlayAnimation(enAnimationClip_Idle);
+
+	/**B でたいまつを付ける・消す。スタート画面では、残りの本数を見ない・減らさない*/
+	if (g_pad[0]->IsTrigger(enButtonB))
+	{
+		if (m_torch == nullptr)
+		{
+			m_torch = std::make_unique<Torch>();
+		}
+		else
+		{
+			m_torch = nullptr;
+		}
+	}
+
+	ShotStartMagic();
+
+	if (m_handLightTimer > 0.0f)
+	{
+		m_handLightTimer -= g_gameTime->GetFrameDeltaTime();
+	}
+
+	if (m_startCoolDownTimer > 0.0f)
+	{
+		m_startCoolDownTimer -= g_gameTime->GetFrameDeltaTime();
+	}
+}
+
+void Player::ShotStartMagic()
+{
+	if (g_pad[0]->IsTrigger(enButtonRB2) == false)
+	{
+		return;
+	}
+
+	/**クールダウン中は撃てない。MagicManager のクールダウンを使うと、
+	スタート画面で撃った分がゲームが始まってからも残るので、プレイヤーが別に数える*/
+	if (m_startCoolDownTimer > 0.0f)
+	{
+		return;
+	}
+
+	/**一人称の腕の杖の先から、通路の奥の真ん中（目の高さ）へ向けて撃つ*/
+	const Vector3 staffTipPos = m_firstPersonArms.GetStaffTipPosition();
+	Vector3 aimPos = m_position + START_SCENE_FORWARD * START_MAGIC_AIM_LENGTH;
+	aimPos.y += START_MAGIC_AIM_HEIGHT;
+	Vector3 direction = aimPos - staffTipPos;
+	direction.Normalize();
+
+	Vector3 magicPos = staffTipPos;
+	magicPos.y -= MAGIC_EFFECT_HEIGHT;
+
+	/**炎を持っていなくても撃てる。ダメージはなし。クールダウンはゲーム中の炎と同じ長さ*/
+	const char* modelPath = m_magicManager->GetModelPath(EnMagicType::Fire);
+	AttackMagicStatus status = m_magicManager->GetBaseStatus(EnMagicType::Fire);
+	status.m_attackValue = 0;
+
+	AttackMagic* magic = NewGO<AttackMagic>(0, "magic");
+	magic->SetMap(m_map);
+	magic->Init(modelPath, status);
+	magic->SetPositionAndDirection(magicPos, direction);
+
+	m_handLightTimer = START_HAND_LIGHT_TIME;
+	m_startCoolDownTimer = status.m_maxCoolDown;
 }

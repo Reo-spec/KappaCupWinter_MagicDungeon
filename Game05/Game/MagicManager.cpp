@@ -77,7 +77,10 @@ MagicManager::MagicManager()
 	m_healStatus.m_maxCoolDown = 5.0f;
 	m_healStatus.healRate = 0.2f;
 
+}
 
+void MagicManager::ResistEffects()
+{
 	for (int i = 0;i < static_cast<int>(EnMagicType::Max);i++) {
 		const EnMagicType magicType = static_cast<EnMagicType>(i);
 		if (m_effectPath[i] != nullptr) {

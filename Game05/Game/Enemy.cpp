@@ -116,6 +116,12 @@ void IEnemy::Init(Vector3 position,const EnemyStatus&status)
 
 void IEnemy::UpdateAction()
 {
+	/**ゲームの場面のときだけ動く。それ以外は待っている形のまま止まる*/
+	if (m_scene != EnScene::Play)
+	{
+		m_modelRender.PlayAnimation(enEnemyAnimationClip_Idle);
+		return;
+	}
 
 	if (m_magicInfluence.IsFrozen())
 	{

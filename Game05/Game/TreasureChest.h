@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Magic.h"
+#include "SceneType.h"
 
 class Player;
 class MagicManager;
@@ -32,6 +33,9 @@ public:
 	/**開けたときに、手に入れたものをログに出すため*/
 	void SetItemLog(ItemLogUI* itemLogUI) { m_itemLogUI = itemLogUI; }
 
+	/**場面を教えてもらう（Map から）*/
+	void SetScene(const EnScene scene) { m_scene = scene; }
+
 protected:
 
 private:
@@ -54,5 +58,8 @@ private:
 	MagicManager* m_magicManager = nullptr;
 	PressAUI* m_pressAUI = nullptr;
 	ItemLogUI* m_itemLogUI = nullptr;
+
+	/**今の場面。ゲームの場面のときだけ開けられる*/
+	EnScene m_scene = EnScene::Start;
 };
 

@@ -296,6 +296,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetScene(m_scene);
 			}
 			if (mapText == 'F')
 			{
@@ -310,6 +311,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetScene(m_scene);
 			}
 			if (mapText == 'I') 
 			{
@@ -324,6 +326,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetScene(m_scene);
 			}
 			if (mapText == 'T')
 			{
@@ -337,6 +340,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetScene(m_scene);
 			}
 			if (mapText == 'H')
 			{
@@ -350,6 +354,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetScene(m_scene);
 			}
 
 
@@ -367,6 +372,7 @@ if (mapText == 'L')
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetScene(m_scene);
 			}
 			
 			/**迷路の文字から敵の種類を調べて、敵のマスなら敵を作る*/
@@ -442,6 +448,7 @@ void Map::CreateEnemy(EnEnemyType enemyType, const Vector3& position)
 	enemyHandle.Reset(enemy);
 	m_enemies.push_back(enemyHandle);
 	enemy->SetPlayer(m_player);
+	enemy->SetScene(m_scene);
 
 	//敵は MagicManager を知らないので、Map が数値を取り出してコピーを渡す（C2）
 	enemy->SetMagicStatusAndPath(
@@ -469,6 +476,31 @@ bool Map::IsGoalPosition(const Vector3& position)const
 	int row = (MAZE_CORNER_POSITION.z - position.z) / CELL_SIZE;
 
 	return GetCellChar(row, column) == 'G';
+}
+
+void Map::SetScene(const EnScene scene)
+{
+	m_scene = scene;
+
+	/**Map が置いた敵に伝える*/
+	for (int i = 0; i < m_enemies.size(); i++)
+	{
+		IEnemy* enemy = m_enemies[i].Get();
+		if (enemy != nullptr)
+		{
+			enemy->SetScene(scene);
+		}
+	}
+
+	/**Map が置いた宝箱に伝える*/
+	for (int i = 0; i < m_treasureChest.size(); i++)
+	{
+		TreasureChest* chest = m_treasureChest[i].Get();
+		if (chest != nullptr)
+		{
+			chest->SetScene(scene);
+		}
+	}
 }
 
 

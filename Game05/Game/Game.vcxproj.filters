@@ -63,6 +63,10 @@
     <ClCompile Include="TreasureChest.cpp">
       <Filter>Stage</Filter>
     </ClCompile>
+    <ClCompile Include="DebugArmsPanel.cpp">
+      <Filter>Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="FirstPersonArms.cpp" />
     <ClCompile Include="DebugMagicPanel.cpp">
       <Filter>Debug</Filter>
     </ClCompile>
@@ -72,7 +76,9 @@
     <ClCompile Include="MagicManager.cpp">
       <Filter>Magic</Filter>
     </ClCompile>
-    <ClCompile Include="Title.cpp" />
+    <ClCompile Include="StartScreenUI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
     <ClCompile Include="Clear.cpp" />
     <ClCompile Include="HpBar.cpp">
       <Filter>UI</Filter>
@@ -151,6 +157,10 @@
     <ClInclude Include="TreasureChest.h">
       <Filter>Stage</Filter>
     </ClInclude>
+    <ClInclude Include="DebugArmsPanel.h">
+      <Filter>Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="FirstPersonArms.h" />
     <ClInclude Include="DebugMagicPanel.h">
       <Filter>Debug</Filter>
     </ClInclude>
@@ -160,7 +170,10 @@
     <ClInclude Include="MagicManager.h">
       <Filter>Magic</Filter>
     </ClInclude>
-    <ClInclude Include="Title.h" />
+    <ClInclude Include="StartScreenUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="SceneType.h" />
     <ClInclude Include="Clear.h" />
     <ClInclude Include="HpBar.h">
       <Filter>UI</Filter>

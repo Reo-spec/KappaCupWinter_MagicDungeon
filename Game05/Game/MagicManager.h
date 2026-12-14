@@ -8,6 +8,10 @@ public:
 	MagicManager();
 	~MagicManager() {}
 
+	/**魔法のエフェクトを読み込む。エフェクトの絵（テクスチャ）は 1 フレーム目が始まってからでないと読めないので、
+	コンストラクタではなく Game::Start から呼ぶ*/
+	void ResistEffects();
+
 	void AddMagic(EnMagicType magicType);
 
 	int CountMagic(EnMagicType magicType)const;

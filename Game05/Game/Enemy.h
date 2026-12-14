@@ -3,6 +3,7 @@
 #include "Magic.h"
 #include "HpBar.h"
 #include "EnemyType.h"
+#include "SceneType.h"
 
 class Player;
 
@@ -52,6 +53,9 @@ public:
 	void SetMagicStatusAndPath(const AttackMagicStatus& status, const char* modelPath);
 
 	void SetMap(const Map* map) { m_map = map; }
+
+	/**場面を教えてもらう（Map から）*/
+	void SetScene(const EnScene scene) { m_scene = scene; }
 
 	/**HpBarから持ってきたやつを使えるように*/
 	void Render(RenderContext& rc)override;
@@ -132,6 +136,9 @@ protected:
 
 	/**もう魔法を出したか*/
 	bool m_isShotDone = false;
+
+	/**今の場面（Game から Map をとおして教えてもらう）*/
+	EnScene m_scene = EnScene::Start;
 
 private:
 

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-class Title;
+class Game;
 
 class Clear:public IGameObject
 {
@@ -21,7 +21,7 @@ private:
 
 	FontRender m_clearRender;
 	/**Gameのpointerを作った*/
-	Title* title = nullptr;
+	Game* m_game = nullptr;
 
 	float m_alphaTime = 0.0f;
 

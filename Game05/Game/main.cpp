@@ -5,7 +5,6 @@
 #include<dxgidebug.h>
 
 #include "Game.h"
-#include "Title.h"
 #include "DebugLoadTimePanel.h"
 
 void ReportLiveObjects()
@@ -27,8 +26,6 @@ void ReportLiveObjects()
 ///////////////////////////////////////////////////////////////////
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLine, int nCmdShow)
 {
-	g_loadTimePanel.Begin("Boot -> Title");
-
 	//ゲームの初期化。
 	g_loadTimePanel.Begin("InitGame");
 	InitGame(hInstance, hPrevInstance, lpCmdLine, nCmdShow, TEXT("Game"));
@@ -47,8 +44,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPWSTR lpCmdLi
 	Vector3 DirectionLight = Vector3(0, -1, 0);
 	g_renderingEngine->SetDirectionLight(0,DirectionLight,Vector3(1.5f,1.5f,1.5f));
 
-	//Gameクラスのオブジェクトを作成。
-	NewGO<Title>(0, "title");
+	/**Gameクラスのオブジェクトを作成。スタート画面は Game の中の場面（SceneType.h）*/
+	g_loadTimePanel.Begin("Game load (all)");
+	NewGO<Game>(0, "game");
 
 	//////////////////////////////////////
 	// 初期化を行うコードを書くのはここまで！！！

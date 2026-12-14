@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include "Character.h"
+#include "SceneType.h"
+#include "FirstPersonArms.h"
 
 class MagicManager;
 class Map;
@@ -20,6 +22,15 @@ public:
 
 	/**手に持つたいまつも描く*/
 	void Render(RenderContext& rc)override;
+
+	/**場面を教えてもらう。カメラが引き始めたら、スタート画面のたいまつを消す*/
+	void SetScene(const EnScene scene);
+
+	/**体（と手に持つたいまつ）を隠すか。一人称の間は隠す*/
+	void SetHideBody(const bool isHide) { m_isHideBody = isHide; }
+
+	/**一人称の腕（デバッグ GUI で、位置・向き・大きさを変えるため）*/
+	FirstPersonArms* GetFirstPersonArms() { return &m_firstPersonArms; }
 
 private:
 
@@ -84,6 +95,30 @@ private:
 
 	/**たいまつを持つ左手の骨の番号*/
 	int m_handBoneId = -1;
+
+	/**スタート画面でやること（たいまつ・炎の魔法）*/
+	void UpdateStartScene();
+
+	/**スタート画面で、炎の魔法を撃つ（ダメージなし。クールダウンはゲーム中の炎と同じ長さで、見せない）*/
+	void ShotStartMagic();
+
+	/**今の場面（Game から教えてもらう）*/
+	EnScene m_scene = EnScene::Start;
+
+	/**体を隠しているか*/
+	bool m_isHideBody = false;
+
+	/**スタート画面で魔法を撃ってから、手を照らしておく残り時間*/
+	float m_handLightTimer = 0.0f;
+
+	/**スタート画面の炎の、次に撃てるまでの残り時間（見せない。ゲーム中のクールダウンとは別）*/
+	float m_startCoolDownTimer = 0.0f;
+
+	/**スタート画面で、手が光で照らされているか（たいまつを付けている・魔法を撃った直後）。光がないときは腕を描かない*/
+	bool IsHandLit()const;
+
+	/**スタート画面（一人称）で見せる腕*/
+	FirstPersonArms m_firstPersonArms;
 
 };
 

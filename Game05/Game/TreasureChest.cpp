@@ -80,6 +80,11 @@ void TreasureChest::SetTorch()
 
 void TreasureChest::Update()
 {
+	/**スタート画面の A（ゲームスタート）で開かないよう、ゲームの場面のときだけ開けられる*/
+	if (m_scene != EnScene::Play) {
+		return;
+	}
+
 	if (m_player == nullptr) {
 		return;
 	}

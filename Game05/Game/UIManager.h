@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "SceneType.h"
 
 class MagicManager;
 class Player;
@@ -30,7 +31,22 @@ public:
 	/**手に入れたもののログを、ポインタで返す（宝箱に渡すため）*/
 	ItemLogUI* GetItemLog()const { return m_itemLogUI; }
 
+	/**場面を教えてもらう。ゲームの場面になったら UI を見せる*/
+	void SetScene(const EnScene scene);
+
 private:
+
+	/**UI をすべて止める（見えなくなり、入力も受けない）*/
+	void HideUI();
+
+	/**止めた UI をすべて動かす*/
+	void ShowUI();
+
+	/**今の場面*/
+	EnScene m_scene = EnScene::Start;
+
+	/**UI を止めているか*/
+	bool m_isHideUI = false;
 
 	MagicManager* m_magicManager = nullptr;
 	Player* m_player = nullptr;

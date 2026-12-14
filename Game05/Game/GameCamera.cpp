@@ -10,6 +10,18 @@ namespace
 
 	static constexpr float CAMERA_MIN_DIRECTION_Y = -0.18f;//TODO(仕様未定)
 	static constexpr float CAMERA_MAX_DIRECTION_Y = 0.9f;//TODO(仕様未定)
+
+	/**三人称のとき、注視点はプレイヤーの足もとからこの高さ*/
+	static constexpr float TARGET_HEIGHT = 80.0f;
+
+	/**一人称のときの目の位置（プレイヤーの足もとから。魔法使いのモデルの顔の前。一人称の腕のモデル（AssetSource/wizard/fp/build_arms_fp.py の EYE）と合わせる）*/
+	static constexpr float FIRST_PERSON_EYE_HEIGHT = 116.0f;
+	static constexpr float FIRST_PERSON_EYE_FORWARD = 4.0f;
+	/**一人称のとき、目から正面のこの長さ先を見る*/
+	static constexpr float FIRST_PERSON_LOOK_LENGTH = 100.0f;
+
+	/**カメラが一人称から三人称に引くまでの時間（秒）*/
+	static constexpr float CAMERA_CHANGE_TIME = 5.0f;//TODO(仕様未定)
 }
 
 GameCamera::GameCamera()
@@ -50,6 +62,17 @@ bool GameCamera::Start()
 
 void GameCamera::Update()
 {
+	if (m_scene == EnScene::Start)
+	{
+		UpdateFirstPerson();
+		return;
+	}
+
+	if (m_scene == EnScene::CameraChange)
+	{
+		UpdateCameraChange();
+		return;
+	}
 
 	//カメラを更新。
 	//注視点を計算する。
@@ -107,4 +130,73 @@ void GameCamera::Update()
 
 	//カメラの更新。
 	m_springCamera.Update();
+}
+
+float GameCamera::GetCameraChangeRate()const
+{
+	float rate = m_cameraChangeTimer / CAMERA_CHANGE_TIME;
+	if (rate > 1.0f)
+	{
+		rate = 1.0f;
+	}
+	return rate;
+}
+
+bool GameCamera::IsCameraChangeEnd()const
+{
+	return m_cameraChangeTimer >= CAMERA_CHANGE_TIME;
+}
+
+void GameCamera::CalcFirstPerson(Vector3& position, Vector3& target)const
+{
+	position = m_player->GetPosition();
+	position.y += FIRST_PERSON_EYE_HEIGHT;
+	position += START_SCENE_FORWARD * FIRST_PERSON_EYE_FORWARD;
+
+	target = position + START_SCENE_FORWARD * FIRST_PERSON_LOOK_LENGTH;
+}
+
+void GameCamera::UpdateFirstPerson()
+{
+	Vector3 position;
+	Vector3 target;
+	CalcFirstPerson(position, target);
+
+	m_springCamera.SetTarget(target);
+	m_springCamera.SetPosition(position);
+	/**ばねで遅れないよう、毎フレームその場所に置く*/
+	m_springCamera.Refresh();
+	m_springCamera.Update();
+}
+
+void GameCamera::UpdateCameraChange()
+{
+	m_cameraChangeTimer += g_gameTime->GetFrameDeltaTime();
+
+	/**一人称の視点と注視点*/
+	Vector3 firstPosition;
+	Vector3 firstTarget;
+	CalcFirstPerson(firstPosition, firstTarget);
+
+	/**三人称の視点と注視点（ゲームが始まったときと同じ場所）*/
+	Vector3 thirdTarget = m_player->GetPosition();
+	thirdTarget.y += TARGET_HEIGHT;
+	const Vector3 thirdPosition = thirdTarget + m_toCameraPos;
+
+	/**始めと終わりをゆっくりにする（0〜1 を S 字の 0〜1 に変える）*/
+	float rate = GetCameraChangeRate();
+	rate = rate * rate * (3.0f - 2.0f * rate);
+
+	Vector3 position;
+	position.Lerp(rate, firstPosition, thirdPosition);
+	Vector3 target;
+	target.Lerp(rate, firstTarget, thirdTarget);
+
+	m_springCamera.SetTarget(target);
+	m_springCamera.SetPosition(position);
+	m_springCamera.Refresh();
+	m_springCamera.Update();
+
+	/**ゲームが始まったとき、ばねカメラがワープとまちがえないようにする*/
+	m_oldTarget = thirdTarget;
 }

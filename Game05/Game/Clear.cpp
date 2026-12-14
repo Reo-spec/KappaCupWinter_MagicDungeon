@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Clear.h"
-#include "Title.h"
+#include "Game.h"
+#include "DebugLoadTimePanel.h"
 
 namespace
 {
@@ -51,7 +52,9 @@ void Clear::Update()
 
 		if (m_pressedTime >= IS_PRESS_TIME)
 		{
-			title = NewGO<Title>(0, "title");
+			/**もう一度スタート画面から（迷路をロードし直す）*/
+			g_loadTimePanel.Begin("Game load (all)");
+			m_game = NewGO<Game>(0, "game");
 			DeleteGO(this);
 
 			return;

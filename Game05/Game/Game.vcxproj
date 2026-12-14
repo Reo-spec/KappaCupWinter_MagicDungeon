@@ -228,6 +228,8 @@
     <ClCompile Include="Clear.cpp" />
     <ClCompile Include="DebugLoadTimePanel.cpp" />
     <ClCompile Include="DebugMagicPanel.cpp" />
+    <ClCompile Include="DebugArmsPanel.cpp" />
+    <ClCompile Include="FirstPersonArms.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="ExplanationUI.cpp" />
     <ClCompile Include="ItemLogUI.cpp" />
@@ -255,7 +257,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Preview|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="system\system.cpp" />
-    <ClCompile Include="Title.cpp" />
+    <ClCompile Include="StartScreenUI.cpp" />
     <ClCompile Include="Torch.cpp" />
     <ClCompile Include="TreasureChest.cpp" />
     <ClCompile Include="UIManager.cpp" />
@@ -267,6 +269,8 @@
     <ClInclude Include="Clear.h" />
     <ClInclude Include="DebugLoadTimePanel.h" />
     <ClInclude Include="DebugMagicPanel.h" />
+    <ClInclude Include="DebugArmsPanel.h" />
+    <ClInclude Include="FirstPersonArms.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="EnemyType.h" />
     <ClInclude Include="ExplanationUI.h" />
@@ -290,7 +294,8 @@
     <ClInclude Include="TorchCountUI.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="system\system.h" />
-    <ClInclude Include="Title.h" />
+    <ClInclude Include="StartScreenUI.h" />
+    <ClInclude Include="SceneType.h" />
     <ClInclude Include="Torch.h" />
     <ClInclude Include="TreasureChest.h" />
     <ClInclude Include="UIManager.h" />

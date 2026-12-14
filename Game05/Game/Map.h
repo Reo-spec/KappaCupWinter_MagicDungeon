@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "EnemyType.h"
+#include "SceneType.h"
 
 
 /**宝箱に渡すためだけに使う*/
@@ -46,7 +47,13 @@ public:
 	/**宝箱を作るときに渡すため、手に入れたもののログを受け取る*/
 	void SetItemLog(ItemLogUI* itemLogUI) { m_itemLogUI = itemLogUI; }
 
+	/**場面を覚えて、敵と宝箱に伝える（敵と宝箱は Game を知らないので、Map が中つぎする）*/
+	void SetScene(const EnScene scene);
+
 private:
+
+	/**今の場面（あとから作る敵や宝箱にも渡すため）*/
+	EnScene m_scene = EnScene::Start;
 
 	ModelRender m_mapFloorModelRender;
 	ModelRender m_mapCeilingModelRender;

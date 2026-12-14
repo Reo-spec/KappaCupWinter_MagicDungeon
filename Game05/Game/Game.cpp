@@ -8,6 +8,13 @@
 #include "MagicManager.h"
 #include "Clear.h"
 #include "DebugLoadTimePanel.h"
+#include "StartScreenUI.h"
+
+namespace
+{
+	/**カメラが引いている間、ここまで引いたら魔法使いの体を見せる（0 = 引き始め、1 = 引き終わり）*/
+	static constexpr float SHOW_BODY_CAMERA_RATE = 0.5f;//TODO(仕様未定)
+}
 
 bool Game::Start()
 {
@@ -21,6 +28,9 @@ bool Game::Start()
 	g_sceneLight->SetAmbinet(Vector3(0.03f));
 	g_sceneLight->SetDirectionLight(0, Vector3(0.0f, -1.0f, 0.0f), Vector3(0.03f));
 
+	/**魔法のエフェクトを読み込む。Game は main.cpp で 1 フレーム目より前に作られるので、
+	コンストラクタ（MagicManager の）ではなく、フレームの中で呼ばれる Start で読む*/
+	m_magicManager.ResistEffects();
 
 	g_loadTimePanel.Begin("Map (constructor)");
 	m_map = NewGO<Map>(0, "map");
@@ -63,6 +73,18 @@ bool Game::Start()
 	/**デバッグGUI：魔法を持つ・持たないを切り替えるパネル（中身は DebugMagicPanel）*/
 	m_debugMagicPanel.Init(&m_magicManager);
 
+	/**デバッグGUI：一人称の腕の位置・向き・大きさを変えるパネル（中身は DebugArmsPanel）*/
+	m_debugArmsPanel.Init(m_player->GetFirstPersonArms());
+
+	/**スタート画面の絵（ゲーム名・選ぶ所・ヒント）*/
+	m_startScreenUI = NewGO<StartScreenUI>(0, "startScreenUI");
+
+	/**一人称の間は、魔法使いの体を隠す*/
+	m_player->SetHideBody(true);
+
+	/**最初はスタート画面。作ったみんなに伝える*/
+	ChangeScene(EnScene::Start);
+
 	g_loadTimePanel.End("Game::Start");
 	g_loadTimePanel.Begin("Other Starts (Player, Enemy...)");
 
@@ -73,6 +95,32 @@ void Game::Update()
 {
 	g_loadTimePanel.End("Other Starts (Player, Enemy...)");
 	g_loadTimePanel.End("Game load (all)");
+
+	if (m_scene == EnScene::Start)
+	{
+		/**「ゲームスタート」を選んで A を押したら、カメラを引く。「メニュー」は今は何もしない*/
+		if (g_pad[0]->IsTrigger(enButtonA) && m_startScreenUI->IsSelectGameStart())
+		{
+			ChangeScene(EnScene::CameraChange);
+		}
+		return;
+	}
+
+	if (m_scene == EnScene::CameraChange)
+	{
+		/**引いている途中で、魔法使いの体を見せる*/
+		if (m_gameCamera->GetCameraChangeRate() >= SHOW_BODY_CAMERA_RATE)
+		{
+			m_player->SetHideBody(false);
+		}
+
+		/**カメラが引き終わったらゲームにする*/
+		if (m_gameCamera->IsCameraChangeEnd())
+		{
+			ChangeScene(EnScene::Play);
+		}
+		return;
+	}
 
 	m_magicManager.CoolDownLimit();
 
@@ -92,6 +140,23 @@ void Game::Render(RenderContext&rc)
 
 }
 
+void Game::ChangeScene(const EnScene scene)
+{
+	m_scene = scene;
+
+	m_player->SetScene(scene);
+	m_gameCamera->SetScene(scene);
+	m_map->SetScene(scene);
+	m_uiManager->SetScene(scene);
+
+	/**ゲーム名などの絵は、カメラが引き始めたら消すだけ*/
+	if (scene == EnScene::CameraChange && m_startScreenUI != nullptr)
+	{
+		DeleteGO(m_startScreenUI);
+		m_startScreenUI = nullptr;
+	}
+}
+
 Game::~Game() 
 {
 	/**飛んでいる魔法を消す*/
@@ -109,4 +174,9 @@ Game::~Game()
 	DeleteGO(m_player);
 	DeleteGO(m_gameCamera);
 	DeleteGO(m_uiManager);
+
+	if (m_startScreenUI != nullptr)
+	{
+		DeleteGO(m_startScreenUI);
+	}
 }

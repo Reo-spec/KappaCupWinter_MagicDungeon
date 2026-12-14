@@ -32,6 +32,49 @@ UIManager::~UIManager()
 
 void UIManager::Update()
 {
+	/**スタート画面とカメラが引く間は、UI を見せない。
+	UI の Start（絵の読み込み）がすんでから止めたいので、Update で止める*/
+	if (m_scene != EnScene::Play && m_isHideUI == false)
+	{
+		HideUI();
+	}
+}
+
+void UIManager::SetScene(const EnScene scene)
+{
+	m_scene = scene;
+
+	/**UI は、カメラが引き終わってゲームが始まってから見せる*/
+	if (m_scene == EnScene::Play && m_isHideUI)
+	{
+		ShowUI();
+	}
+}
+
+void UIManager::HideUI()
+{
+	m_magicSelectUI->Deactivate();
+	m_hpBarUI->Deactivate();
+	m_magicListUI->Deactivate();
+	m_pressAUI->Deactivate();
+	m_torchCountUI->Deactivate();
+	m_explanationUI->Deactivate();
+	m_itemLogUI->Deactivate();
+
+	m_isHideUI = true;
+}
+
+void UIManager::ShowUI()
+{
+	m_magicSelectUI->Activate();
+	m_hpBarUI->Activate();
+	m_magicListUI->Activate();
+	m_pressAUI->Activate();
+	m_torchCountUI->Activate();
+	m_explanationUI->Activate();
+	m_itemLogUI->Activate();
+
+	m_isHideUI = false;
 }
 
 void UIManager::Render(RenderContext& rc)
