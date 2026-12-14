@@ -4,6 +4,7 @@
 #include "MagicManager.h"
 #include "Map.h"
 #include "Torch.h"
+#include "PlayRecord.h"
 
 namespace
 {
@@ -136,8 +137,8 @@ void Player::UpdateAction() {
 		return;
 	}
 
-	/**カメラが引いている間は動けない*/
-	if (m_scene == EnScene::CameraChange)
+	/**カメラが引いている間と、クリア画面の間は動けない*/
+	if (m_scene == EnScene::CameraChange || m_scene == EnScene::Clear)
 	{
 		m_modelRender.PlayAnimation(enAnimationClip_Idle);
 		return;
@@ -476,6 +477,12 @@ void Player::Die()
 	}
 
 	m_baseStatus.hp = m_baseStatus.maxHp;
+
+	/**クリア画面に出す、死んだ回数を足す*/
+	if (m_playRecord != nullptr)
+	{
+		m_playRecord->AddDeathCount();
+	}
 
 	/**燃えたまま復活しないように戻している
 	関数にする理由は、Playerが直接触れないようにするため*/

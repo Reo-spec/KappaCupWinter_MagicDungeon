@@ -6,14 +6,17 @@
 /**デバッグGUIのパネル（本体を持つので前方宣言では足りない）*/
 #include "DebugMagicPanel.h"
 #include "DebugArmsPanel.h"
+#include "DebugClearPanel.h"
 #include "SceneType.h"
+/**本体を持たせるため前方宣言では足りない*/
+#include "PlayRecord.h"
 
 class Player;
 class Map;
 class GameCamera;
-class Clear;
 class UIManager;
 class StartScreenUI;
+class ResultUI;
 
 class Game : public IGameObject
 {
@@ -24,7 +27,16 @@ public:
 	void Update()override;
 	void Render(RenderContext& rc)override;
 
+	/**前の Game のクリア画面を受け取る（ロードが終わるまで出しておき、終わったら消す）*/
+	void SetPrevResultUI(ResultUI* resultUI) { m_prevResultUI = resultUI; }
+
+	/**ゴールに着いたときと同じように、クリア画面にする（デバッグGUIのボタンから呼ぶ）*/
+	void GoToClear();
+
 private:
+
+	/**クリア画面で A が押されたら、新しい Game を作ってもう一度ロードする*/
+	void ReloadGame();
 
 	/**場面を変えて、みんなに伝える*/
 	void ChangeScene(const EnScene scene);
@@ -42,12 +54,21 @@ private:
 
 	MagicManager m_magicManager;
 
-	Clear* m_clear = nullptr;
+	/**遊んだ記録（タイム・倒した数・死んだ回数）。Player と Map（→ 敵）にポインタを配る*/
+	PlayRecord m_playRecord;
+
+	/**クリア画面の絵。Clear の場面になったら作る*/
+	ResultUI* m_resultUI = nullptr;
+
+	/**前の Game から受け取ったクリア画面の絵。ロードが終わったら消す*/
+	ResultUI* m_prevResultUI = nullptr;
 
 	UIManager* m_uiManager = nullptr;
 	/**デバッグGUIの魔法のパネル（F1 → メニューの Game → Magic で開く）*/
 	DebugMagicPanel m_debugMagicPanel;
 	/**デバッグGUIの一人称の腕のパネル（F1 → メニューの Game → FirstPersonArms で開く）*/
 	DebugArmsPanel m_debugArmsPanel;
+	/**デバッグGUIのクリア画面のパネル（F1 → メニューの Game → Clear で開く）*/
+	DebugClearPanel m_debugClearPanel;
 };
 

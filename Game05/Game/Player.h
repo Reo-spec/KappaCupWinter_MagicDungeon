@@ -6,6 +6,7 @@
 class MagicManager;
 class Map;
 class Torch;
+class PlayRecord;
 
 
 class Player :  public Character
@@ -19,6 +20,9 @@ public:
 
 	/**MagicManagerをいれるもの*/
 	void SetMagicManager(MagicManager* magicManager) { m_magicManager = magicManager; }
+
+	/**遊んだ記録をいれるもの（死んだら死んだ回数を足す）*/
+	void SetPlayRecord(PlayRecord* playRecord) { m_playRecord = playRecord; }
 
 	/**手に持つたいまつも描く*/
 	void Render(RenderContext& rc)override;
@@ -88,6 +92,7 @@ private:
 
 	MagicManager* m_magicManager = nullptr;
 	Map* m_map = nullptr;
+	PlayRecord* m_playRecord = nullptr;
 
 	bool m_isMagicListOpen = false;
 

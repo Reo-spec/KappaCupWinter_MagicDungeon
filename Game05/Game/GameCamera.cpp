@@ -74,6 +74,12 @@ void GameCamera::Update()
 		return;
 	}
 
+	/**クリア画面の間は、ゴールに着いたときの向きのまま止める*/
+	if (m_scene == EnScene::Clear)
+	{
+		return;
+	}
+
 	//カメラを更新。
 	//注視点を計算する。
 	Vector3 target = m_player->GetPosition();

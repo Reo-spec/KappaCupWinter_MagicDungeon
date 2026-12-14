@@ -450,6 +450,9 @@ void Map::CreateEnemy(EnEnemyType enemyType, const Vector3& position)
 	enemy->SetPlayer(m_player);
 	enemy->SetScene(m_scene);
 
+	/**死んだら倒した数を足してもらうため、遊んだ記録を渡す*/
+	enemy->SetPlayRecord(m_playRecord);
+
 	//敵は MagicManager を知らないので、Map が数値を取り出してコピーを渡す（C2）
 	enemy->SetMagicStatusAndPath(
 		m_magicManager->GetBaseStatus(enemy->GetEnemyMagic()),

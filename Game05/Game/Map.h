@@ -15,6 +15,8 @@ class TreasureChest;
 class FloorTorch;
 class PressAUI;
 class ItemLogUI;
+/**敵に渡すためだけに使う*/
+class PlayRecord;
 
 class Map :public IGameObject
 {
@@ -46,6 +48,9 @@ public:
 
 	/**宝箱を作るときに渡すため、手に入れたもののログを受け取る*/
 	void SetItemLog(ItemLogUI* itemLogUI) { m_itemLogUI = itemLogUI; }
+
+	/**敵を作るときに渡すため、遊んだ記録を受け取る（敵が死んだら倒した数を足してもらう）*/
+	void SetPlayRecord(PlayRecord* playRecord) { m_playRecord = playRecord; }
 
 	/**場面を覚えて、敵と宝箱に伝える（敵と宝箱は Game を知らないので、Map が中つぎする）*/
 	void SetScene(const EnScene scene);
@@ -103,6 +108,9 @@ private:
 
 	PressAUI* m_pressAUI = nullptr;
 	ItemLogUI* m_itemLogUI = nullptr;
+
+	/**敵に渡すための遊んだ記録（Map 自身は使わない）*/
+	PlayRecord* m_playRecord = nullptr;
 
 };
 

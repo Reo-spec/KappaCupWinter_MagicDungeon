@@ -6,6 +6,7 @@
 #include "SceneType.h"
 
 class Player;
+class PlayRecord;
 
 /**castする回数を減らすため
 	なぜcastする回数が減るかというと勝手にintに変えているから*/
@@ -56,6 +57,9 @@ public:
 
 	/**場面を教えてもらう（Map から）*/
 	void SetScene(const EnScene scene) { m_scene = scene; }
+
+	/**遊んだ記録を教えてもらう（Map から。死んだら倒した数を足す）*/
+	void SetPlayRecord(PlayRecord* playRecord) { m_playRecord = playRecord; }
 
 	/**HpBarから持ってきたやつを使えるように*/
 	void Render(RenderContext& rc)override;
@@ -143,6 +147,9 @@ protected:
 private:
 
 	const Map* m_map = nullptr;
+
+	/**遊んだ記録（Game が持っている本体を指す）*/
+	PlayRecord* m_playRecord = nullptr;
 
 };
 

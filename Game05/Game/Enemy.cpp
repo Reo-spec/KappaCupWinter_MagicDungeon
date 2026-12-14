@@ -2,6 +2,7 @@
 #include "Enemy.h"
 #include "Player.h"
 #include "DebugLoadTimePanel.h"
+#include "PlayRecord.h"
 
 namespace
 {
@@ -300,9 +301,15 @@ void IEnemy::Render(RenderContext& rc)
 	}
 }
 
-void IEnemy::Die() 
+void IEnemy::Die()
 {
 	m_isAlive = false;
+
+	/**クリア画面に出す、倒した数を足す（Character::Damage が HP 0 になったときに 1 回だけ呼ぶ）*/
+	if (m_playRecord != nullptr)
+	{
+		m_playRecord->AddDefeatCount();
+	}
 }
 
 //最初はプレイヤーに向かって歩くだけ

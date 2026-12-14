@@ -6,9 +6,9 @@
 #include "Magic.h"
 #include "UIManager.h"
 #include "MagicManager.h"
-#include "Clear.h"
 #include "DebugLoadTimePanel.h"
 #include "StartScreenUI.h"
+#include "ResultUI.h"
 
 namespace
 {
@@ -51,6 +51,10 @@ bool Game::Start()
 
 	m_player->SetMap(m_map);
 
+	/**遊んだ記録を配る。Player は死んだ回数、Map は敵に渡して倒した数を足してもらう*/
+	m_player->SetPlayRecord(&m_playRecord);
+	m_map->SetPlayRecord(&m_playRecord);
+
 	m_gameCamera = NewGO<GameCamera>(0, "gameCamera");
 
 	m_gameCamera->SetMagicManager(&m_magicManager);
@@ -76,6 +80,9 @@ bool Game::Start()
 	/**デバッグGUI：一人称の腕の位置・向き・大きさを変えるパネル（中身は DebugArmsPanel）*/
 	m_debugArmsPanel.Init(m_player->GetFirstPersonArms());
 
+	/**デバッグGUI：クリア画面の確認用パネル（中身は DebugClearPanel）*/
+	m_debugClearPanel.Init(&m_playRecord, this);
+
 	/**スタート画面の絵（ゲーム名・選ぶ所・ヒント）*/
 	m_startScreenUI = NewGO<StartScreenUI>(0, "startScreenUI");
 
@@ -95,6 +102,23 @@ void Game::Update()
 {
 	g_loadTimePanel.End("Other Starts (Player, Enemy...)");
 	g_loadTimePanel.End("Game load (all)");
+
+	/**前の Game のクリア画面は、ロードが終わったので消す*/
+	if (m_prevResultUI != nullptr)
+	{
+		DeleteGO(m_prevResultUI);
+		m_prevResultUI = nullptr;
+	}
+
+	if (m_scene == EnScene::Clear)
+	{
+		/**クリア画面で全部出たあと A が押されたら、もう一度ロードする*/
+		if (m_resultUI->IsGoNext())
+		{
+			ReloadGame();
+		}
+		return;
+	}
 
 	if (m_scene == EnScene::Start)
 	{
@@ -124,14 +148,40 @@ void Game::Update()
 
 	m_magicManager.CoolDownLimit();
 
-	/**プレイヤーがゴールのマスに入ったかどうか*/
+	/**タイムを進める（ゲームの場面の間だけ。ポーズ画面ができたら、ポーズ中は進めない）*/
+	m_playRecord.AddPlayTime(g_gameTime->GetFrameDeltaTime());
+
+	/**プレイヤーがゴールのマスに入ったら、クリア画面にする*/
 	if (m_map->IsGoalPosition(m_player->GetPosition()))
 	{
-		m_clear = NewGO<Clear>(0, "clear");
-		DeleteGO(this);
-
+		ChangeScene(EnScene::Clear);
 		return;
 	}
+}
+
+void Game::GoToClear()
+{
+	if (m_scene != EnScene::Play)
+	{
+		return;
+	}
+	ChangeScene(EnScene::Clear);
+}
+
+void Game::ReloadGame()
+{
+	/**ロードの間は画面が止まるので、「NOW LOADING」を出しておく*/
+	m_resultUI->ShowLoading();
+
+	/**もう一度スタート画面から（迷路をロードし直す）*/
+	g_loadTimePanel.Begin("Game load (all)");
+	Game* nextGame = NewGO<Game>(0, "game");
+
+	/**クリア画面は新しい Game にあずける。この Game が消えても残り、ロードが終わったら新しい Game が消す*/
+	nextGame->SetPrevResultUI(m_resultUI);
+	m_resultUI = nullptr;
+
+	DeleteGO(this);
 }
 
 void Game::Render(RenderContext&rc)
@@ -154,6 +204,24 @@ void Game::ChangeScene(const EnScene scene)
 	{
 		DeleteGO(m_startScreenUI);
 		m_startScreenUI = nullptr;
+	}
+
+	/**クリア画面の絵を作り、遊んだ記録のコピーを渡す*/
+	if (scene == EnScene::Clear)
+	{
+		/**手に入れた魔法の種類を数えて、記録に入れる（収集率に使う）*/
+		int collectedMagicCount = 0;
+		for (int i = 0; i < static_cast<int>(EnMagicType::Max); i++)
+		{
+			if (m_magicManager.CountMagic(static_cast<EnMagicType>(i)) > 0)
+			{
+				collectedMagicCount++;
+			}
+		}
+		m_playRecord.SetCollectedMagicCount(collectedMagicCount);
+
+		m_resultUI = NewGO<ResultUI>(0, "resultUI");
+		m_resultUI->SetPlayRecord(m_playRecord);
 	}
 }
 
@@ -178,5 +246,16 @@ Game::~Game()
 	if (m_startScreenUI != nullptr)
 	{
 		DeleteGO(m_startScreenUI);
+	}
+
+	/**新しい Game にあずけたときは nullptr になっているので、ここでは消えない*/
+	if (m_resultUI != nullptr)
+	{
+		DeleteGO(m_resultUI);
+	}
+
+	if (m_prevResultUI != nullptr)
+	{
+		DeleteGO(m_prevResultUI);
 	}
 }

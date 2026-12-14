@@ -79,7 +79,13 @@
     <ClCompile Include="StartScreenUI.cpp">
       <Filter>UI</Filter>
     </ClCompile>
-    <ClCompile Include="Clear.cpp" />
+    <ClCompile Include="DebugClearPanel.cpp">
+      <Filter>Debug</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayRecord.cpp" />
+    <ClCompile Include="ResultUI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
     <ClCompile Include="HpBar.cpp">
       <Filter>UI</Filter>
     </ClCompile>
@@ -174,7 +180,13 @@
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="SceneType.h" />
-    <ClInclude Include="Clear.h" />
+    <ClInclude Include="DebugClearPanel.h">
+      <Filter>Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayRecord.h" />
+    <ClInclude Include="ResultUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
     <ClInclude Include="HpBar.h">
       <Filter>UI</Filter>
     </ClInclude>
