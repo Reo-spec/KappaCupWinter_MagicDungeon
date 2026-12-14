@@ -4,6 +4,7 @@
 #include "HpBarUI.h"
 #include "MagicListUI.h"
 #include "PressAUI.h"
+#include "TorchCountUI.h"
 
 UIManager::UIManager()
 {
@@ -11,6 +12,7 @@ UIManager::UIManager()
 	m_hpBarUI = NewGO<HpBarUI>(0, "hpBarUI");
 	m_magicListUI = NewGO<MagicListUI>(0, "magicListUI");
 	m_pressAUI = NewGO<PressAUI>(0, "pressAUI");
+	m_torchCountUI = NewGO<TorchCountUI>(0, "torchCountUI");
 }
 
 UIManager::~UIManager()
@@ -19,6 +21,7 @@ UIManager::~UIManager()
 	DeleteGO(m_hpBarUI);
 	DeleteGO(m_magicListUI);
 	DeleteGO(m_pressAUI);
+	DeleteGO(m_torchCountUI);
 }
 
 void UIManager::Update()
@@ -34,6 +37,7 @@ void UIManager::SetMagicManager(MagicManager* magicManager)
 	m_magicManager = magicManager;
 	m_magicSelectUI->SetMagicManager(m_magicManager);
 	m_magicListUI->SetMagicManager(m_magicManager);
+	m_torchCountUI->SetMagicManager(m_magicManager);
 }
 
 void UIManager::SetPlayer(Player* player)

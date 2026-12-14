@@ -6,6 +6,7 @@ class MagicSelectUI;
 class HpBarUI;
 class MagicListUI;
 class PressAUI;
+class TorchCountUI;
 
 class UIManager:public IGameObject
 {
@@ -33,5 +34,6 @@ private:
 	HpBarUI* m_hpBarUI = nullptr;
 	MagicListUI* m_magicListUI = nullptr;
 	PressAUI* m_pressAUI = nullptr;
+	TorchCountUI* m_torchCountUI = nullptr;
 
 };

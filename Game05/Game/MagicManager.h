@@ -56,10 +56,12 @@ public:
 	時間の都合上もともと松明が欲しいところに共通しているこのクラスにのっかることにする
 	ここはあとで修正する*/
 
-	void AddTorch(int torchCount) { m_torchCount += torchCount; }
+	void AddTorch(int torchCount) { m_torchCount += torchCount; m_hasTorch = true; }
 
 	/**松明の本数を返す*/
 	int GetTorchCount()const { return m_torchCount; }
+
+	bool HasTorch()const { return m_hasTorch; }
 
 	void UseTorch();
 
@@ -98,6 +100,8 @@ private:
 
 	/**あとで切り分ける松明のコード*/
 	int m_torchCount = 0;
+
+	bool m_hasTorch = false;
 
 	HealMagicStatus m_healStatus;
 

@@ -99,6 +99,9 @@
     <ClCompile Include="PressAUI.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="TorchCountUI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -179,6 +182,9 @@
     </ClInclude>
     <ClInclude Include="FloorTorch.h" />
     <ClInclude Include="PressAUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="TorchCountUI.h">
       <Filter>UI</Filter>
     </ClInclude>
   </ItemGroup>
