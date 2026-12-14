@@ -5,6 +5,7 @@
 #include "MagicListUI.h"
 #include "PressAUI.h"
 #include "TorchCountUI.h"
+#include "ExplanationUI.h"
 
 UIManager::UIManager()
 {
@@ -13,6 +14,7 @@ UIManager::UIManager()
 	m_magicListUI = NewGO<MagicListUI>(0, "magicListUI");
 	m_pressAUI = NewGO<PressAUI>(0, "pressAUI");
 	m_torchCountUI = NewGO<TorchCountUI>(0, "torchCountUI");
+	m_explanationUI = NewGO<ExplanationUI>(0, "explanationUI");
 }
 
 UIManager::~UIManager()
@@ -22,6 +24,7 @@ UIManager::~UIManager()
 	DeleteGO(m_magicListUI);
 	DeleteGO(m_pressAUI);
 	DeleteGO(m_torchCountUI);
+	DeleteGO(m_explanationUI);
 }
 
 void UIManager::Update()
