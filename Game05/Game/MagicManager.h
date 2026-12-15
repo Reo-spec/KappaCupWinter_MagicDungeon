@@ -75,6 +75,13 @@ public:
 	/**クールダウンがどこまで進んだかをカウントする*/
 	float GetCoolDownRate(EnMagicType magicType)const;
 
+	/**敵を倒したごほうびで、指定した魔法のクールダウンを縮める（KillReward が呼ぶ）。
+	縮めるのは 1 つの魔法につき 1 秒まで。それを超えた分はむだになる*/
+	void ReduceCoolDown(const EnMagicType magicType, const float reduceTime);
+
+	/**その魔法のクールダウンが、もう 1 秒縮みきっているか*/
+	bool IsCoolDownReduceMax(const EnMagicType magicType)const;
+
 private:
 	/**手に入れた魔法を全て覚えておくための一覧*/
 	std::vector<EnMagicType> m_magicTypes;
@@ -96,6 +103,10 @@ private:
 
 
 	float m_coolDownTimer[static_cast<int>(EnMagicType::Max)] ;
+
+	/**敵を倒したごほうびで縮めたクールダウンの秒数（種類ごと）。
+	m_baseStatus は敵にもコピーして渡す表なので書きかえず、プレイヤーの分はここで別に覚えておく*/
+	float m_coolDownReduceTime[static_cast<int>(EnMagicType::Max)];
 
 	/**現在設定しているSlotを記憶している*/
 	int m_selectedSlot = 0;

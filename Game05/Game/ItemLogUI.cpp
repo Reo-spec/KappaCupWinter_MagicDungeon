@@ -31,6 +31,12 @@ namespace
 
 	/**新しいログが上がる速さ（1秒に動く距離）*/
 	static constexpr float LOG_RISE_SPEED = 40.0f;//TODO(仕様未定)
+
+	/**光らせるログの、いちばん明るいときの色（白っぽい金）*/
+	static const Vector3 LOG_GLOW_COLOR = Vector3(1.0f, 0.97f, 0.8f);//TODO(仕様未定)
+
+	/**光らせるログが、明るくなって戻るのを 1 秒に何回くり返すか*/
+	static constexpr float LOG_GLOW_COUNT_PER_SECOND = 2.0f;//TODO(仕様未定)
 }
 
 bool ItemLogUI::Start()
@@ -44,6 +50,7 @@ bool ItemLogUI::Start()
 
 		m_logTimers[i] = 0.0f;
 		m_logPositionY[i] = LOG_TOP_Y;
+		m_isGlowLog[i] = false;
 	}
 
 	return true;
@@ -95,8 +102,19 @@ void ItemLogUI::Update()
 			alpha = 0.0f;
 		}
 
+		/**ふつうのログは金のまま。光らせるログは、金と白っぽい金の間を行ったり来たりさせて光って見せる*/
+		Vector3 color = LOG_COLOR;
+		if (m_isGlowLog[i])
+		{
+			/**sin は -1〜1 なので、0〜1 に直してから色をまぜる割合にする*/
+			const float glowRate = (sinf(m_logTimers[i] * LOG_GLOW_COUNT_PER_SECOND * Math::PI2) + 1.0f) * 0.5f;
+			color.x = LOG_COLOR.x + (LOG_GLOW_COLOR.x - LOG_COLOR.x) * glowRate;
+			color.y = LOG_COLOR.y + (LOG_GLOW_COLOR.y - LOG_COLOR.y) * glowRate;
+			color.z = LOG_COLOR.z + (LOG_GLOW_COLOR.z - LOG_COLOR.z) * glowRate;
+		}
+
 		/**影も文字といっしょに薄くする（影だけ残らないように）*/
-		m_logFonts[i].SetColor(LOG_COLOR.x, LOG_COLOR.y, LOG_COLOR.z, alpha);
+		m_logFonts[i].SetColor(color.x, color.y, color.z, alpha);
 		m_logFonts[i].SetShadowParam(true, LOG_SHADOW_OFFSET, Vector4(0.0f, 0.0f, 0.0f, alpha));
 	}
 
@@ -119,23 +137,23 @@ void ItemLogUI::AddMagicLog(const EnMagicType magicType)
 {
 	if (magicType == EnMagicType::Stone)
 	{
-		AddLog(L"石の魔法をゲットした");
+		AddLog(L"石の魔法をゲットした", false);
 	}
 	if (magicType == EnMagicType::Fire)
 	{
-		AddLog(L"炎の魔法をゲットした");
+		AddLog(L"炎の魔法をゲットした", false);
 	}
 	if (magicType == EnMagicType::Ice)
 	{
-		AddLog(L"氷の魔法をゲットした");
+		AddLog(L"氷の魔法をゲットした", false);
 	}
 	if (magicType == EnMagicType::Thunder)
 	{
-		AddLog(L"雷の魔法をゲットした");
+		AddLog(L"雷の魔法をゲットした", false);
 	}
 	if (magicType == EnMagicType::Heal)
 	{
-		AddLog(L"回復の魔法をゲットした");
+		AddLog(L"回復の魔法をゲットした", false);
 	}
 }
 
@@ -145,10 +163,42 @@ void ItemLogUI::AddTorchLog(const int torchCount)
 	wchar_t text[32];
 	swprintf_s(text, L"たいまつ x%d をゲットした", torchCount);
 
-	AddLog(text);
+	AddLog(text, false);
 }
 
-void ItemLogUI::AddLog(const wchar_t* text)
+void ItemLogUI::AddCoolDownLog(const EnMagicType magicType)
+{
+	if (magicType == EnMagicType::Fire)
+	{
+		AddLog(L"炎の魔法のクールダウンが短くなった", true);
+	}
+	if (magicType == EnMagicType::Ice)
+	{
+		AddLog(L"氷の魔法のクールダウンが短くなった", true);
+	}
+	if (magicType == EnMagicType::Thunder)
+	{
+		AddLog(L"雷の魔法のクールダウンが短くなった", true);
+	}
+}
+
+void ItemLogUI::AddCoolDownMaxLog(const EnMagicType magicType)
+{
+	if (magicType == EnMagicType::Fire)
+	{
+		AddLog(L"この魔法はこれ以上強くならない：炎", false);
+	}
+	if (magicType == EnMagicType::Ice)
+	{
+		AddLog(L"この魔法はこれ以上強くならない：氷", false);
+	}
+	if (magicType == EnMagicType::Thunder)
+	{
+		AddLog(L"この魔法はこれ以上強くならない：雷", false);
+	}
+}
+
+void ItemLogUI::AddLog(const wchar_t* text, const bool isGlow)
 {
 	/**3 つ出ているときは、いちばん古い（いちばん下の）ログを、時間が残っていてもすぐに消す*/
 	if (m_logCount == LOG_MAX)
@@ -162,12 +212,14 @@ void ItemLogUI::AddLog(const wchar_t* text)
 		m_logFonts[i].SetText(m_logFonts[i - 1].GetText());
 		m_logTimers[i] = m_logTimers[i - 1];
 		m_logPositionY[i] = m_logPositionY[i - 1];
+		m_isGlowLog[i] = m_isGlowLog[i - 1];
 	}
 
 	/**新しいログは、いちばん上の場所より少し下にパッと出す（Update で上がっていく）*/
 	m_logFonts[0].SetText(text);
 	m_logTimers[0] = 0.0f;
 	m_logPositionY[0] = LOG_TOP_Y - LOG_RISE_OFFSET;
+	m_isGlowLog[0] = isGlow;
 
 	m_logCount++;
 }

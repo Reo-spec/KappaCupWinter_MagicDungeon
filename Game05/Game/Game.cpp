@@ -73,6 +73,12 @@ bool Game::Start()
 	/**宝箱を開けたときのログも、PRESS (A) と同じ道（Game → Map → 宝箱）で渡す*/
 	m_map->SetItemLog(m_uiManager->GetItemLog());
 
+	/**敵を倒したごほうびの係に、倒した数・クールダウン・ログ・「ふわっ」を渡す*/
+	m_killReward.SetPlayRecord(&m_playRecord);
+	m_killReward.SetMagicManager(&m_magicManager);
+	m_killReward.SetItemLog(m_uiManager->GetItemLog());
+	m_killReward.SetRewardGlow(m_uiManager->GetRewardGlow());
+
 
 	/**デバッグGUI：魔法を持つ・持たないを切り替えるパネル（中身は DebugMagicPanel）*/
 	m_debugMagicPanel.Init(&m_magicManager);
@@ -147,6 +153,9 @@ void Game::Update()
 	}
 
 	m_magicManager.CoolDownLimit();
+
+	/**倒した数が 5 体ふえていたら、ごほうびを出す*/
+	m_killReward.Update();
 
 	/**タイムを進める（ゲームの場面の間だけ。ポーズ画面ができたら、ポーズ中は進めない）*/
 	m_playRecord.AddPlayTime(g_gameTime->GetFrameDeltaTime());

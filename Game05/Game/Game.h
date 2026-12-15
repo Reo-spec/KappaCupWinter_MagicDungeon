@@ -10,6 +10,8 @@
 #include "SceneType.h"
 /**本体を持たせるため前方宣言では足りない*/
 #include "PlayRecord.h"
+/**本体を持たせるため前方宣言では足りない*/
+#include "KillReward.h"
 
 class Player;
 class Map;
@@ -56,6 +58,9 @@ private:
 
 	/**遊んだ記録（タイム・倒した数・死んだ回数）。Player と Map（→ 敵）にポインタを配る*/
 	PlayRecord m_playRecord;
+
+	/**敵を倒したごほうびの係（5 体ごとに魔法のクールダウンを縮める）*/
+	KillReward m_killReward;
 
 	/**クリア画面の絵。Clear の場面になったら作る*/
 	ResultUI* m_resultUI = nullptr;

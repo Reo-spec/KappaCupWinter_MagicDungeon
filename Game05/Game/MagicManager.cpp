@@ -4,6 +4,9 @@
 namespace
 {
 	static constexpr int NOT_FOUND_SLOT = -1;
+
+	/**ごほうびでクールダウンを縮められるのは、1 つの魔法につきここまで（秒）*/
+	static constexpr float MAX_COOL_DOWN_REDUCE_TIME = 1.0f;
 }
 
 MagicManager::MagicManager() 
@@ -18,6 +21,9 @@ MagicManager::MagicManager()
 	for (int i = 0; i < static_cast<int>(EnMagicType::Max); i++)
 	{
 		m_coolDownTimer[i] = 0.0f;
+
+		/**最初はどの魔法もクールダウンを縮めていない*/
+		m_coolDownReduceTime[i] = 0.0f;
 
 		/**最初はどの魔法もエフェクトなし*/
 		m_effectPath[i] = nullptr;
@@ -206,7 +212,8 @@ float MagicManager::GetCoolDownRate(EnMagicType magicType)const
 		maxCoolDown = m_healStatus.m_maxCoolDown;
 	}
 	else {
-		maxCoolDown = m_baseStatus[static_cast<int>(magicType)].m_maxCoolDown;
+		/**ごほうびで縮めた分を引いた長さ（UseMagic で入れた長さと同じにする）*/
+		maxCoolDown = m_baseStatus[static_cast<int>(magicType)].m_maxCoolDown - m_coolDownReduceTime[static_cast<int>(magicType)];
 	}
 
 	/**残り割合を1から引いて、進んだ割合で計算する*/
@@ -223,7 +230,24 @@ void MagicManager::UseMagic(EnMagicType magicType)
 	}
 
 
-	m_coolDownTimer[static_cast<int>(magicType)] = m_baseStatus[static_cast<int>(magicType)].m_maxCoolDown;
+	/**ごほうびで縮めた分を引いた長さを入れる*/
+	m_coolDownTimer[static_cast<int>(magicType)] = m_baseStatus[static_cast<int>(magicType)].m_maxCoolDown - m_coolDownReduceTime[static_cast<int>(magicType)];
+}
+
+void MagicManager::ReduceCoolDown(const EnMagicType magicType, const float reduceTime)
+{
+	m_coolDownReduceTime[static_cast<int>(magicType)] += reduceTime;
+
+	/**1 秒より多くは縮めない（もう 1 秒縮んでいる魔法が選ばれたら、ごほうびはむだになる）*/
+	if (m_coolDownReduceTime[static_cast<int>(magicType)] > MAX_COOL_DOWN_REDUCE_TIME)
+	{
+		m_coolDownReduceTime[static_cast<int>(magicType)] = MAX_COOL_DOWN_REDUCE_TIME;
+	}
+}
+
+bool MagicManager::IsCoolDownReduceMax(const EnMagicType magicType)const
+{
+	return m_coolDownReduceTime[static_cast<int>(magicType)] >= MAX_COOL_DOWN_REDUCE_TIME;
 }
 
 

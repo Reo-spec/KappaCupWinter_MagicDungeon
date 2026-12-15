@@ -7,9 +7,13 @@
 #include "TorchCountUI.h"
 #include "ExplanationUI.h"
 #include "ItemLogUI.h"
+#include "RewardGlowUI.h"
 
 UIManager::UIManager()
 {
+	/**「ふわっ」はほかの UI より下に重ねたいので、いちばん先に作る（先に作ったものから描かれる）*/
+	m_rewardGlowUI = NewGO<RewardGlowUI>(0, "rewardGlowUI");
+
 	m_magicSelectUI = NewGO<MagicSelectUI>(0, "magicSelectUI");
 	m_hpBarUI = NewGO<HpBarUI>(0, "hpBarUI");
 	m_magicListUI = NewGO<MagicListUI>(0, "magicListUI");
@@ -28,6 +32,7 @@ UIManager::~UIManager()
 	DeleteGO(m_torchCountUI);
 	DeleteGO(m_explanationUI);
 	DeleteGO(m_itemLogUI);
+	DeleteGO(m_rewardGlowUI);
 }
 
 void UIManager::Update()
@@ -60,6 +65,7 @@ void UIManager::HideUI()
 	m_torchCountUI->Deactivate();
 	m_explanationUI->Deactivate();
 	m_itemLogUI->Deactivate();
+	m_rewardGlowUI->Deactivate();
 
 	m_isHideUI = true;
 }
@@ -73,6 +79,7 @@ void UIManager::ShowUI()
 	m_torchCountUI->Activate();
 	m_explanationUI->Activate();
 	m_itemLogUI->Activate();
+	m_rewardGlowUI->Activate();
 
 	m_isHideUI = false;
 }

@@ -10,6 +10,7 @@ class PressAUI;
 class TorchCountUI;
 class ExplanationUI;
 class ItemLogUI;
+class RewardGlowUI;
 
 class UIManager:public IGameObject
 {
@@ -30,6 +31,9 @@ public:
 
 	/**手に入れたもののログを、ポインタで返す（宝箱に渡すため）*/
 	ItemLogUI* GetItemLog()const { return m_itemLogUI; }
+
+	/**敵を倒したごほうびの「ふわっ」を、ポインタで返す（KillReward に渡すため）*/
+	RewardGlowUI* GetRewardGlow()const { return m_rewardGlowUI; }
 
 	/**場面を教えてもらう。ゲームの場面になったら UI を見せる*/
 	void SetScene(const EnScene scene);
@@ -58,5 +62,6 @@ private:
 	TorchCountUI* m_torchCountUI = nullptr;
 	ExplanationUI* m_explanationUI = nullptr;
 	ItemLogUI* m_itemLogUI = nullptr;
+	RewardGlowUI* m_rewardGlowUI = nullptr;
 
 };

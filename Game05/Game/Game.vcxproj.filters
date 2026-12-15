@@ -120,6 +120,10 @@
     <ClCompile Include="ItemLogUI.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="RewardGlowUI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="KillReward.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -224,5 +228,9 @@
     <ClInclude Include="ItemLogUI.h">
       <Filter>UI</Filter>
     </ClInclude>
+    <ClInclude Include="RewardGlowUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="KillReward.h" />
   </ItemGroup>
 </Project>
