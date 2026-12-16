@@ -30,14 +30,13 @@ private:
 	/**左スティックの上下で、選んでいるものを変える*/
 	void UpdateSelect();
 
-	/**選んでいるものの左右に印を置く*/
+	/**選んでいるものの左に印を置き、選んでいる方を金、選んでいない方を灰色にする*/
 	void UpdateCursor();
 
 	SpriteRender m_titleSprite;
 	SpriteRender m_gameStartSprite;
 	SpriteRender m_menuSprite;
-	SpriteRender m_cursorLeftSprite;
-	SpriteRender m_cursorRightSprite;
+	SpriteRender m_cursorSprite;
 	SpriteRender m_hintSprite;
 
 	EnStartSelect m_select = EnStartSelect::GameStart;

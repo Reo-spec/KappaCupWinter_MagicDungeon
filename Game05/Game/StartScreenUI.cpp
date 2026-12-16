@@ -3,26 +3,31 @@
 
 namespace
 {
-	/**ゲーム名*/
-	static constexpr float TITLE_WIDTH = 1024.0f;
-	static constexpr float TITLE_HEIGHT = 256.0f;
+	/**ゲーム名（絵は 2048×512。画面ではこの大きさで出す）*/
+	static constexpr float TITLE_WIDTH = 1280.0f;//TODO(仕様未定)
+	static constexpr float TITLE_HEIGHT = 320.0f;//TODO(仕様未定)
 	static const Vector3 TITLE_POSITION = Vector3(0.0f, 260.0f, 0.0f);//TODO(仕様未定)
 
-	/**「ゲームスタート」「メニュー」の絵の大きさ*/
+	/**「Game Start」「Menu」の絵の大きさ*/
 	static constexpr float SELECT_WIDTH = 512.0f;
 	static constexpr float SELECT_HEIGHT = 128.0f;
-	static const Vector3 GAME_START_POSITION = Vector3(0.0f, 20.0f, 0.0f);//TODO(仕様未定)
-	static const Vector3 MENU_POSITION = Vector3(0.0f, -80.0f, 0.0f);//TODO(仕様未定)
+	static const Vector3 GAME_START_POSITION = Vector3(0.0f, -40.0f, 0.0f);//TODO(仕様未定)
+	static const Vector3 MENU_POSITION = Vector3(0.0f, -140.0f, 0.0f);//TODO(仕様未定)
 
-	/**選んでいるものの左右の印。絵の真ん中から、この長さだけ左右に離す（文字の幅に合わせる）*/
+	/**選んでいるものの左の印。絵の真ん中から、この長さだけ左に離す（文字の幅に合わせる）*/
 	static constexpr float CURSOR_SIZE = 64.0f;
-	static constexpr float GAME_START_CURSOR_X = 235.0f;
-	static constexpr float MENU_CURSOR_X = 150.0f;
+	static constexpr float GAME_START_CURSOR_X = 190.0f;
+	static constexpr float MENU_CURSOR_X = 115.0f;
 
-	/**ヒント（薄く出す）*/
-	static constexpr float HINT_WIDTH = 1024.0f;
-	static constexpr float HINT_HEIGHT = 64.0f;
-	static const Vector3 HINT_POSITION = Vector3(0.0f, -480.0f, 0.0f);//TODO(仕様未定)
+	/**選ぶ所の色（絵は白い字なので、この色を掛ける）。選んでいる方と印は金、選んでいない方は暗い灰色*/
+	static const Vector4 SELECT_ON_COLOR = Vector4(1.0f, 0.78f, 0.35f, 1.0f);//TODO(仕様未定)
+	static const Vector4 SELECT_OFF_COLOR = Vector4(0.42f, 0.4f, 0.38f, 0.8f);//TODO(仕様未定)
+
+	/**ヒント（右下に小さく、薄く出す。絵の半分の大きさ）*/
+	static constexpr float HINT_WIDTH = 512.0f;
+	static constexpr float HINT_HEIGHT = 32.0f;
+	/**文字の右はしが画面の右はしから 60 ぐらい内側に来る所（文字は絵のまん中にあり、半分の大きさで幅 約 204）*/
+	static const Vector3 HINT_POSITION = Vector3(798.0f, -505.0f, 0.0f);//TODO(仕様未定)
 	static constexpr float HINT_ALPHA = 0.5f;//TODO(仕様未定)
 
 	/**左スティックをこれより倒したら、選ぶものを動かす*/
@@ -43,8 +48,8 @@ bool StartScreenUI::Start()
 	m_menuSprite.SetPosition(MENU_POSITION);
 	m_menuSprite.Update();
 
-	m_cursorLeftSprite.Init("Assets/sprite/startCursor.dds", CURSOR_SIZE, CURSOR_SIZE);
-	m_cursorRightSprite.Init("Assets/sprite/startCursor.dds", CURSOR_SIZE, CURSOR_SIZE);
+	m_cursorSprite.Init("Assets/sprite/startCursor.dds", CURSOR_SIZE, CURSOR_SIZE);
+	m_cursorSprite.SetMulColor(SELECT_ON_COLOR);
 	UpdateCursor();
 
 	m_hintSprite.Init("Assets/sprite/startHint.dds", HINT_WIDTH, HINT_HEIGHT);
@@ -95,16 +100,18 @@ void StartScreenUI::UpdateCursor()
 {
 	Vector3 position = GAME_START_POSITION;
 	float cursorX = GAME_START_CURSOR_X;
+	m_gameStartSprite.SetMulColor(SELECT_ON_COLOR);
+	m_menuSprite.SetMulColor(SELECT_OFF_COLOR);
 	if (m_select == EnStartSelect::Menu)
 	{
 		position = MENU_POSITION;
 		cursorX = MENU_CURSOR_X;
+		m_gameStartSprite.SetMulColor(SELECT_OFF_COLOR);
+		m_menuSprite.SetMulColor(SELECT_ON_COLOR);
 	}
 
-	m_cursorLeftSprite.SetPosition(Vector3(position.x - cursorX, position.y, 0.0f));
-	m_cursorLeftSprite.Update();
-	m_cursorRightSprite.SetPosition(Vector3(position.x + cursorX, position.y, 0.0f));
-	m_cursorRightSprite.Update();
+	m_cursorSprite.SetPosition(Vector3(position.x - cursorX, position.y, 0.0f));
+	m_cursorSprite.Update();
 }
 
 void StartScreenUI::Render(RenderContext& rc)
@@ -112,7 +119,6 @@ void StartScreenUI::Render(RenderContext& rc)
 	m_titleSprite.Draw(rc);
 	m_gameStartSprite.Draw(rc);
 	m_menuSprite.Draw(rc);
-	m_cursorLeftSprite.Draw(rc);
-	m_cursorRightSprite.Draw(rc);
+	m_cursorSprite.Draw(rc);
 	m_hintSprite.Draw(rc);
 }
