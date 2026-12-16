@@ -167,6 +167,21 @@ void IEnemy::UpdateAction()
 		return;
 	}
 
+	/**止められているときは、その場で止まって魔法に当たるだけ*/
+	if (m_isStop)
+	{
+		m_modelRender.SetAnimationSpeed(0.0f);
+		m_moveSpeed.x = 0.0f;
+		m_moveSpeed.z = 0.0f;
+		MoveAction();
+		CheckHitMagic("magic");
+		if (m_player != nullptr)
+		{
+			UpdateHpBarTimer();
+		}
+		return;
+	}
+
 	MoveAction();
 
 	//毎フレーム魔法にあったっているかをとっている
@@ -189,7 +204,21 @@ void IEnemy::UpdateAction()
 	/**プレイヤーの方向を向くかどうかを場合分けしている*/
 	if (diff.Length() < m_enemyStatus.chaseRange)
 	{
-		MoveToTarget(m_player->GetPosition());
+		/**攻撃だけのときは歩かず、プレイヤーの方を向くだけ*/
+		if (m_isAttackOnly)
+		{
+			m_moveSpeed.x = 0.0f;
+			m_moveSpeed.z = 0.0f;
+
+			Vector3 toPlayer = diff;
+			toPlayer.Normalize();
+			m_rotation.SetRotationYFromDirectionXZ(toPlayer);
+			m_modelRender.SetRotation(m_rotation);
+		}
+		else
+		{
+			MoveToTarget(m_player->GetPosition());
+		}
 	}
 	else {
 		m_moveSpeed.x = 0.0f;

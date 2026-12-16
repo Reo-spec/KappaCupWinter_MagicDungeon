@@ -82,6 +82,9 @@
     <ClCompile Include="DebugClearPanel.cpp">
       <Filter>Debug</Filter>
     </ClCompile>
+    <ClCompile Include="DebugPlayTestPanel.cpp">
+      <Filter>Debug</Filter>
+    </ClCompile>
     <ClCompile Include="PlayRecord.cpp" />
     <ClCompile Include="ResultUI.cpp">
       <Filter>UI</Filter>
@@ -186,6 +189,9 @@
     </ClInclude>
     <ClInclude Include="SceneType.h" />
     <ClInclude Include="DebugClearPanel.h">
+      <Filter>Debug</Filter>
+    </ClInclude>
+    <ClInclude Include="DebugPlayTestPanel.h">
       <Filter>Debug</Filter>
     </ClInclude>
     <ClInclude Include="PlayRecord.h" />

@@ -55,6 +55,12 @@ public:
 	/**場面を覚えて、敵と宝箱に伝える（敵と宝箱は Game を知らないので、Map が中つぎする）*/
 	void SetScene(const EnScene scene);
 
+	/**Map が置いた敵をみんな止める・動かす（デバッグGUIから）*/
+	void SetEnemyStop(const bool isStop);
+
+	/**Map が置いた敵をみんな攻撃だけにする・もどす（デバッグGUIから）*/
+	void SetEnemyAttackOnly(const bool isAttackOnly);
+
 private:
 
 	/**今の場面（あとから作る敵や宝箱にも渡すため）*/

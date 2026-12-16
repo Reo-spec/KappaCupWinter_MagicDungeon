@@ -509,6 +509,30 @@ void Map::SetScene(const EnScene scene)
 	}
 }
 
+void Map::SetEnemyStop(const bool isStop)
+{
+	for (int i = 0; i < m_enemies.size(); i++)
+	{
+		IEnemy* enemy = m_enemies[i].Get();
+		if (enemy != nullptr)
+		{
+			enemy->SetStop(isStop);
+		}
+	}
+}
+
+void Map::SetEnemyAttackOnly(const bool isAttackOnly)
+{
+	for (int i = 0; i < m_enemies.size(); i++)
+	{
+		IEnemy* enemy = m_enemies[i].Get();
+		if (enemy != nullptr)
+		{
+			enemy->SetAttackOnly(isAttackOnly);
+		}
+	}
+}
+
 
 
 Map::~Map()

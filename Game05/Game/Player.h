@@ -36,6 +36,9 @@ public:
 	/**一人称の腕（デバッグ GUI で、位置・向き・大きさを変えるため）*/
 	FirstPersonArms* GetFirstPersonArms() { return &m_firstPersonArms; }
 
+	/**魔法をプレイヤーの向いている方へ撃つか（false ならカメラの向き。デバッグGUIから）*/
+	void SetShotToPlayerForward(const bool isPlayerForward) { m_isShotToPlayerForward = isPlayerForward; }
+
 private:
 
 	~Player();
@@ -122,6 +125,9 @@ private:
 
 	/**体を隠しているか*/
 	bool m_isHideBody = false;
+
+	/**魔法をプレイヤーの向いている方へ撃つか*/
+	bool m_isShotToPlayerForward = false;
 
 	/**スタート画面で魔法を撃ってから、手を照らしておく残り時間*/
 	float m_handLightTimer = 0.0f;

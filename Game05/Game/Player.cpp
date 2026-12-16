@@ -506,8 +506,18 @@ void Player::ShotMagic()
 	}
 }
 
-Vector3 Player::CalcMagicDirection() 
+Vector3 Player::CalcMagicDirection()
 {
+	/**プレイヤーの向き：前（Z）の向きを、今の回転で回す*/
+	if (m_isShotToPlayerForward)
+	{
+		Vector3 playerDir = Vector3::Front;
+		m_rotation.Apply(playerDir);
+		playerDir.y = 0.0f;
+		playerDir.Normalize();
+		return playerDir;
+	}
+
 	Vector3 dir = g_camera3D->GetForward();
 	dir.y = 0.0f;
 	dir.Normalize();   

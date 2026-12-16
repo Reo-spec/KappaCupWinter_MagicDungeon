@@ -7,6 +7,7 @@
 #include "DebugMagicPanel.h"
 #include "DebugArmsPanel.h"
 #include "DebugClearPanel.h"
+#include "DebugPlayTestPanel.h"
 #include "SceneType.h"
 /**本体を持たせるため前方宣言では足りない*/
 #include "PlayRecord.h"
@@ -75,5 +76,7 @@ private:
 	DebugArmsPanel m_debugArmsPanel;
 	/**デバッグGUIのクリア画面のパネル（F1 → メニューの Game → Clear で開く）*/
 	DebugClearPanel m_debugClearPanel;
+	/**デバッグGUIの遊んで確かめるパネル（F1 → メニューの Game → PlayTest で開く）*/
+	DebugPlayTestPanel m_debugPlayTestPanel;
 };
 

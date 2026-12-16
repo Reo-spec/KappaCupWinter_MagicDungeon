@@ -89,6 +89,9 @@ bool Game::Start()
 	/**デバッグGUI：クリア画面の確認用パネル（中身は DebugClearPanel）*/
 	m_debugClearPanel.Init(&m_playRecord, this);
 
+	/**デバッグGUI：敵を止める・魔法の向きを変えるパネル（中身は DebugPlayTestPanel）*/
+	m_debugPlayTestPanel.Init(m_map, m_player);
+
 	/**スタート画面の絵（ゲーム名・選ぶ所・ヒント）*/
 	m_startScreenUI = NewGO<StartScreenUI>(0, "startScreenUI");
 

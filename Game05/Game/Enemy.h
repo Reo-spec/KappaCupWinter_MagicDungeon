@@ -61,6 +61,12 @@ public:
 	/**遊んだ記録を教えてもらう（Map から。死んだら倒した数を足す）*/
 	void SetPlayRecord(PlayRecord* playRecord) { m_playRecord = playRecord; }
 
+	/**止めるか（デバッグGUIから Map をとおして）。止めている間は動かず・撃たず、アニメも止まる。魔法には当たる*/
+	void SetStop(const bool isStop) { m_isStop = isStop; }
+
+	/**攻撃だけにするか（デバッグGUIから Map をとおして）。歩かないが、プレイヤーの方を向いて、いつもどおり撃つ*/
+	void SetAttackOnly(const bool isAttackOnly) { m_isAttackOnly = isAttackOnly; }
+
 	/**HpBarから持ってきたやつを使えるように*/
 	void Render(RenderContext& rc)override;
 
@@ -176,6 +182,12 @@ protected:
 
 	/**今の場面（Game から Map をとおして教えてもらう）*/
 	EnScene m_scene = EnScene::Start;
+
+	/**止められているか（デバッグGUI）*/
+	bool m_isStop = false;
+
+	/**攻撃だけにしているか（デバッグGUI）*/
+	bool m_isAttackOnly = false;
 
 private:
 
