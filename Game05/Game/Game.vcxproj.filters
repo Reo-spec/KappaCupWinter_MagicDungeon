@@ -128,6 +128,7 @@
       <Filter>UI</Filter>
     </ClCompile>
     <ClCompile Include="KillReward.cpp" />
+    <ClCompile Include="SoundManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -240,5 +241,6 @@
       <Filter>UI</Filter>
     </ClInclude>
     <ClInclude Include="KillReward.h" />
+    <ClInclude Include="SoundManager.h" />
   </ItemGroup>
 </Project>

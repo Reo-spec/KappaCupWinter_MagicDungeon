@@ -3,6 +3,7 @@
 
 class MagicManager;
 class Player;
+class SoundManager;
 class MagicSelectUI;
 class HpBarUI;
 class MagicListUI;
@@ -25,6 +26,8 @@ public:
 
 	void SetMagicManager(MagicManager* magicManager);
 	void SetPlayer(Player* player);
+	/**音の係を、音を鳴らす UI（魔法の一覧・回転 UI・ログ）に渡す*/
+	void SetSoundManager(SoundManager* soundManager);
 
 	/**ポインタで返す*/
 	PressAUI* GetPressA()const { return m_pressAUI; }

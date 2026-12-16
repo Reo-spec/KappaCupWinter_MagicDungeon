@@ -4,6 +4,7 @@
 #include "DebugLoadTimePanel.h"
 #include "PlayRecord.h"
 #include "Map.h"
+#include "SoundManager.h"
 
 namespace
 {
@@ -40,6 +41,8 @@ namespace
 	static constexpr float ICE_AREA_RADIUS = 200.0f;//TODO(仕様未定)
 	/**氷の範囲が広がっている間、当たりを残しておく時間（あとから入っても凍るように）*/
 	static constexpr float ICE_AREA_HIT_TIME = 0.3f;//TODO(仕様未定)
+	/**氷の範囲の音を鳴らしておく時間（エフェクト iceAreaLv2 の長さ。90 フレーム = 1.5 秒）*/
+	static constexpr float ICE_AREA_SOUND_TIME = 1.5f;
 
 	/**雷のビームのいちばん長い長さ（通路2枚分）*/
 	static constexpr float THUNDER_BEAM_LENGTH = 800.0f;//TODO(仕様未定)
@@ -141,6 +144,9 @@ void IEnemy::Init(Vector3 position,const EnemyStatus&status)
 
 void IEnemy::UpdateAction()
 {
+	/**氷の範囲の音は、クリア画面になっても鳴り続けないよう、場面の切り上げより先に数える*/
+	UpdateIceAreaSound();
+
 	/**ゲームの場面のときだけ動く。それ以外は待っている形のまま止まる*/
 	if (m_scene != EnScene::Play)
 	{
@@ -365,6 +371,30 @@ IEnemy::~IEnemy()
 		m_warnEffect->Stop();
 		m_warnEffect = nullptr;
 	}
+
+	/**氷の範囲の音はくり返し鳴っているので、止めないと鳴り続ける*/
+	if (m_iceAreaSound != nullptr)
+	{
+		DeleteGO(m_iceAreaSound);
+		m_iceAreaSound = nullptr;
+	}
+}
+
+bool IEnemy::IsChasePlayer()const
+{
+	if (m_isAlive == false || m_player == nullptr)
+	{
+		return false;
+	}
+
+	/**UpdateAction でプレイヤーの方へ向かうときと同じ決め方（高さは見ない）*/
+	Vector3 diff = m_player->GetPosition() - m_position;
+	diff.y = 0.0f;
+	if (diff.Length() < m_enemyStatus.chaseRange)
+	{
+		return true;
+	}
+	return false;
 }
 
 void IEnemy::Die()
@@ -485,8 +515,12 @@ void IEnemy::MagicAttack()
 	}
 
 	magic->SetMap(m_map);
+	magic->SetSoundManager(m_soundManager);
 	magic->Init(modelPath, status);
 	magic->SetPositionAndDirection(magicPos, diff);
+
+	/**撃った音（プレイヤーから遠いほど小さい）*/
+	m_soundManager->PlayMagicSE(status.m_magicType, status.m_level, m_position);
 
 }
 
@@ -572,6 +606,28 @@ void IEnemy::IceAreaAttack()
 	/**ここから少しの間、範囲に入ったら当たる*/
 	m_iceAreaTimer = ICE_AREA_HIT_TIME;
 	m_isIceAreaHit = false;
+
+	/**範囲の音は、エフェクトが出ている間だけ鳴らす。前の音が残っていたら止めてから鳴らす*/
+	if (m_iceAreaSound != nullptr)
+	{
+		DeleteGO(m_iceAreaSound);
+	}
+	m_iceAreaSound = m_soundManager->PlayLoopSEAtPosition(EnSound::IceMagicLv2, m_position);
+	m_iceAreaSoundTimer = ICE_AREA_SOUND_TIME;
+}
+
+void IEnemy::UpdateIceAreaSound()
+{
+	if (m_iceAreaSound == nullptr) {
+		return;
+	}
+
+	m_iceAreaSoundTimer -= g_gameTime->GetFrameDeltaTime();
+
+	if (m_iceAreaSoundTimer <= 0.0f) {
+		DeleteGO(m_iceAreaSound);
+		m_iceAreaSound = nullptr;
+	}
 }
 
 void IEnemy::UpdateIceAreaHit()
@@ -592,6 +648,7 @@ void IEnemy::UpdateIceAreaHit()
 
 	if (diff.Length() <= ICE_AREA_RADIUS) {
 		m_player->ReceiveMagic(EnMagicType::Ice, m_attackMagicStatus.m_level, m_attackMagicStatus.m_attackValue);
+		m_soundManager->PlayMagicHitSE(EnMagicType::Ice, m_player->GetPosition());
 		m_isIceAreaHit = true;
 	}
 }
@@ -621,8 +678,12 @@ void IEnemy::ThunderBeamAttack()
 
 		if (side.Length() <= THUNDER_BEAM_WIDTH) {
 			m_player->ReceiveMagic(EnMagicType::Thunder, m_attackMagicStatus.m_level, m_attackMagicStatus.m_attackValue);
+			m_soundManager->PlayMagicHitSE(EnMagicType::Thunder, m_player->GetPosition());
 		}
 	}
+
+	/**撃った音（プレイヤーから遠いほど小さい）*/
+	m_soundManager->PlayMagicSE(EnMagicType::Thunder, m_attackMagicStatus.m_level, m_position);
 
 	//TODO(仕様未定) 当たったときのエフェクトをどこに出すか
 	EffectEmitter* effect = NewGO<EffectEmitter>(0);

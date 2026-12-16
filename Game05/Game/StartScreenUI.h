@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+class SoundManager;
+
 /**
  * スタート画面の絵（ゲーム名・「ゲームスタート／メニュー」・選んでいる方の印・ヒント）
  * Game が作り、カメラが引き始めたら Game が消す
@@ -17,6 +19,9 @@ public:
 
 	/**「ゲームスタート」を選んでいるか*/
 	bool IsSelectGameStart()const { return m_select == EnStartSelect::GameStart; }
+
+	/**選ぶ所を動かしたときの音を鳴らすため*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
 
 private:
 
@@ -43,4 +48,6 @@ private:
 
 	/**左スティックを倒したままか（倒すたびに 1 つだけ動かすため）*/
 	bool m_isStickTilt = false;
+
+	SoundManager* m_soundManager = nullptr;
 };

@@ -4,6 +4,7 @@ class PlayRecord;
 class MagicManager;
 class ItemLogUI;
 class RewardGlowUI;
+class SoundManager;
 
 /**
  * 敵を倒したごほうびの係
@@ -27,6 +28,8 @@ public:
 
 	void SetRewardGlow(RewardGlowUI* rewardGlow) { m_rewardGlow = rewardGlow; }
 
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
+
 private:
 
 	/**ランダムで 1 つ選んでクールダウンを縮め、ログと「ふわっ」を出す*/
@@ -43,6 +46,9 @@ private:
 
 	/**画面全体の「ふわっ」*/
 	RewardGlowUI* m_rewardGlow = nullptr;
+
+	/**クールダウンが短くなった音を鳴らす*/
+	SoundManager* m_soundManager = nullptr;
 
 	/**今までにごほうびを出した回数（候補がなくて何も起きなかった回も数える）*/
 	int m_rewardCount = 0;

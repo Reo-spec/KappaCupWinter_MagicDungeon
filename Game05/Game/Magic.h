@@ -2,6 +2,7 @@
 #include "AttackValue.h"
 
 class Map;
+class SoundManager;
 
 enum class EnMagicType : uint8_t
 {
@@ -145,6 +146,9 @@ public:
 
 	void SetMap(const Map* map) { m_map = map; }
 
+	/**当たったときの音を鳴らすため（撃った人が渡す）*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
+
 private:
 	void Move();
 
@@ -156,6 +160,8 @@ private:
 	CollisionObject* m_collision = nullptr;
 
 	const Map* m_map = nullptr;
+
+	SoundManager* m_soundManager = nullptr;
 
 public:
 	AttackMagicStatus* As() { return static_cast<AttackMagicStatus*>(m_status); }

@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+class SoundManager;
+
 
 /**
  * たいまつ
@@ -37,9 +39,13 @@ private:
 	/**手に合わせるのが1回目か*/
 	bool m_isFirstUpdateHand = true;
 
+	/**持っている間くり返す、燃える音*/
+	SoundSource* m_burnSound = nullptr;
+
 
 public:
-	Torch();
+	/**火がつく音と燃える音を鳴らすため、音の係を受け取る*/
+	Torch(SoundManager* soundManager);
 	~Torch();
 
 	void Update(const Vector3& position);

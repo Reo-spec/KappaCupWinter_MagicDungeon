@@ -17,6 +17,8 @@ class PressAUI;
 class ItemLogUI;
 /**敵に渡すためだけに使う*/
 class PlayRecord;
+/**敵と宝箱に渡すためだけに使う*/
+class SoundManager;
 
 class Map :public IGameObject
 {
@@ -52,8 +54,14 @@ public:
 	/**敵を作るときに渡すため、遊んだ記録を受け取る（敵が死んだら倒した数を足してもらう）*/
 	void SetPlayRecord(PlayRecord* playRecord) { m_playRecord = playRecord; }
 
+	/**敵と宝箱を作るときに渡すため、音の係を受け取る*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
+
 	/**場面を覚えて、敵と宝箱に伝える（敵と宝箱は Game を知らないので、Map が中つぎする）*/
 	void SetScene(const EnScene scene);
+
+	/**生きている敵が 1 体でもプレイヤーを追いかけているか（BGM を速い曲にするため、Game が聞く）*/
+	bool IsEnemyChasing()const;
 
 	/**Map が置いた敵をみんな止める・動かす（デバッグGUIから）*/
 	void SetEnemyStop(const bool isStop);
@@ -117,6 +125,9 @@ private:
 
 	/**敵に渡すための遊んだ記録（Map 自身は使わない）*/
 	PlayRecord* m_playRecord = nullptr;
+
+	/**敵と宝箱に渡すための音の係（Map 自身は使わない）*/
+	SoundManager* m_soundManager = nullptr;
 
 };
 

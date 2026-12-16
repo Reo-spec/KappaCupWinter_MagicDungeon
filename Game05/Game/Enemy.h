@@ -7,6 +7,7 @@
 
 class Player;
 class PlayRecord;
+class SoundManager;
 
 /**castする回数を減らすため
 	なぜcastする回数が減るかというと勝手にintに変えているから*/
@@ -61,11 +62,17 @@ public:
 	/**遊んだ記録を教えてもらう（Map から。死んだら倒した数を足す）*/
 	void SetPlayRecord(PlayRecord* playRecord) { m_playRecord = playRecord; }
 
+	/**音の係を教えてもらう（Map から。魔法を撃った音・当たった音を鳴らす）*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
+
 	/**止めるか（デバッグGUIから Map をとおして）。止めている間は動かず・撃たず、アニメも止まる。魔法には当たる*/
 	void SetStop(const bool isStop) { m_isStop = isStop; }
 
 	/**攻撃だけにするか（デバッグGUIから Map をとおして）。歩かないが、プレイヤーの方を向いて、いつもどおり撃つ*/
 	void SetAttackOnly(const bool isAttackOnly) { m_isAttackOnly = isAttackOnly; }
+
+	/**生きていて、プレイヤーが追いかける距離（chaseRange）の内側にいるか（Map から。BGM に使う）*/
+	bool IsChasePlayer()const;
 
 	/**HpBarから持ってきたやつを使えるように*/
 	void Render(RenderContext& rc)override;
@@ -113,6 +120,9 @@ protected:
 
 	/**氷の範囲が広がっている間、プレイヤーが入ったら当てる*/
 	void UpdateIceAreaHit();
+
+	/**氷の範囲のエフェクトが終わったら、範囲の音を止める*/
+	void UpdateIceAreaSound();
 
 	/**雷のレベル2：一瞬のビームを出す*/
 	void ThunderBeamAttack();
@@ -174,6 +184,12 @@ protected:
 	/**氷の範囲がもうプレイヤーに当たったか（1回の攻撃で1回だけ当てる）*/
 	bool m_isIceAreaHit = false;
 
+	/**氷の範囲の音（くり返し鳴らすので、エフェクトが終わったら自分で消す）*/
+	SoundSource* m_iceAreaSound = nullptr;
+
+	/**氷の範囲の音を止めるまでの残りの時間*/
+	float m_iceAreaSoundTimer = 0.0f;
+
 	/**雷のビームをねらう向き*/
 	Vector3 m_thunderDirection;
 
@@ -195,6 +211,9 @@ private:
 
 	/**遊んだ記録（Game が持っている本体を指す）*/
 	PlayRecord* m_playRecord = nullptr;
+
+	/**音の係（Game が持っている本体を指す）*/
+	SoundManager* m_soundManager = nullptr;
 
 };
 

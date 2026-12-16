@@ -3,6 +3,7 @@
 #include "MagicSelectUI.h"
 #include "Magic.h"
 #include "MagicManager.h"
+#include "SoundManager.h"
 #include <cmath>
 
 namespace
@@ -51,9 +52,11 @@ void MagicSelectUI::Update()
 	{
 		if (g_pad[0]->IsTrigger(enButtonLB1)) {
 			RotateLeft();
+			m_soundManager->PlaySE(EnSound::MagicRotateUI);
 		}
 		else if (g_pad[0]->IsTrigger(enButtonRB1)) {
 			RotateRight();
+			m_soundManager->PlaySE(EnSound::MagicRotateUI);
 		}
 	}
 

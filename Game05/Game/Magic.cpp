@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Magic.h"
 #include "Map.h"
+#include "SoundManager.h"
 #include "FireHitLight.h"
 
 namespace
@@ -151,6 +152,11 @@ void AttackMagic::PlayHitEffect()
 	hitEffect->SetScale(Vector3(MAGIC_EFFECT_SCALE, MAGIC_EFFECT_SCALE, MAGIC_EFFECT_SCALE));
 	hitEffect->SetPosition(m_position + MAGIC_COLLISION_OFFSET);
 	hitEffect->Play();
+
+	/**音の係を渡されていない魔法は鳴らさない*/
+	if (m_soundManager != nullptr) {
+		m_soundManager->PlayMagicHitSE(As()->m_magicType, m_position);
+	}
 
 	/**炎の光は、当たった所に少し残して、だんだん消す。
 	光は FireHitLight にわたしたので、この弾のデストラクタでは消さない*/

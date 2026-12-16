@@ -2,6 +2,7 @@
 #include "DebugLoadTimePanel.h"
 #include "MagicListUI.h"
 #include "MagicManager.h"
+#include "SoundManager.h"
 
 namespace
 {
@@ -41,14 +42,16 @@ void MagicListUI::Update()
 
 	if (g_pad[0]->IsTrigger(enButtonY)) 
 	{
-		if (m_magicManager->IsMagicListOpen()) 
+		if (m_magicManager->IsMagicListOpen())
 		{
 			m_magicManager->SetMagicListOpen(false);
+			m_soundManager->PlaySE(EnSound::MagicSelectSlot);
 		}
 		else if(m_magicManager->HasAnyMagic())
 		{
 			m_magicManager->SetMagicListOpen(true);
 			m_cursorIndex = 0;
+			m_soundManager->PlaySE(EnSound::MagicSelectSlot);
 		}
 	}
 
@@ -102,6 +105,10 @@ void MagicListUI::Update()
 
 	bool isLeftInput = g_pad[0]->IsTrigger(enButtonLB1);
 
+	if (isRightInput || isLeftInput) {
+		m_soundManager->PlaySE(EnSound::MagicSelectSlot);
+	}
+
 	if (isRightInput) {
 		m_cursorIndex++;
 		if (m_cursorIndex >= showCount) {
@@ -119,6 +126,7 @@ void MagicListUI::Update()
 	if (g_pad[0]->IsTrigger(enButtonA) && m_cursorMagic != EnMagicType::None)
 	{
 		m_magicManager->SelectNowMagic(m_cursorMagic);
+		m_soundManager->PlaySE(EnSound::MagicSelectSlot);
 	}
 
 }

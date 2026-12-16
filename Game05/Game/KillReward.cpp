@@ -4,6 +4,7 @@
 #include "MagicManager.h"
 #include "ItemLogUI.h"
 #include "RewardGlowUI.h"
+#include "SoundManager.h"
 #include <ctime>
 
 namespace
@@ -96,4 +97,5 @@ void KillReward::GiveReward()
 	m_magicManager->ReduceCoolDown(magicType, REDUCE_TIME);
 	m_itemLog->AddCoolDownLog(magicType);
 	m_rewardGlow->Play();
+	m_soundManager->PlaySE(EnSound::CoolDownLvUp);
 }

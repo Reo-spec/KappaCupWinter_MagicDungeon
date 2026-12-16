@@ -3,6 +3,7 @@
 #include "Magic.h"
 #include "CoolDownIcon.h"
 class MagicManager;
+class SoundManager;
 
 class MagicSelectUI :public IGameObject
 {
@@ -20,6 +21,9 @@ public:
 
 	void SetMagicManager(MagicManager* magicManager) { m_magicManager = magicManager; }
 
+	/**回すときの音を鳴らすため*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
+
 private:
 
 	//UIの中心位置と半径の設定
@@ -36,6 +40,7 @@ private:
 	CoolDownIcon m_magicIconSprites[static_cast<int>(EnMagicType::Max)];
 
 	MagicManager* m_magicManager = nullptr;
+	SoundManager* m_soundManager = nullptr;
 
 };
 

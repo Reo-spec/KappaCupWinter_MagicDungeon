@@ -6,6 +6,7 @@ class Player;
 class MagicManager;
 class PressAUI;
 class ItemLogUI;
+class SoundManager;
 
 class TreasureChest:public IGameObject
 {
@@ -36,6 +37,9 @@ public:
 	/**場面を教えてもらう（Map から）*/
 	void SetScene(const EnScene scene) { m_scene = scene; }
 
+	/**開けたときの音を鳴らすため（Map から）*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
+
 protected:
 
 private:
@@ -58,6 +62,7 @@ private:
 	MagicManager* m_magicManager = nullptr;
 	PressAUI* m_pressAUI = nullptr;
 	ItemLogUI* m_itemLogUI = nullptr;
+	SoundManager* m_soundManager = nullptr;
 
 	/**今の場面。ゲームの場面のときだけ開けられる*/
 	EnScene m_scene = EnScene::Start;

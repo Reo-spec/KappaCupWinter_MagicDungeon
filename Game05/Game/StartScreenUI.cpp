@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "StartScreenUI.h"
+#include "SoundManager.h"
 
 namespace
 {
@@ -83,6 +84,8 @@ void StartScreenUI::UpdateSelect()
 	}
 	m_isStickTilt = true;
 
+	EnStartSelect prevSelect = m_select;
+
 	/**上に倒したら「ゲームスタート」、下に倒したら「メニュー」*/
 	if (stickY > 0.0f)
 	{
@@ -91,6 +94,12 @@ void StartScreenUI::UpdateSelect()
 	else
 	{
 		m_select = EnStartSelect::Menu;
+	}
+
+	/**選んでいるものが変わったときだけ鳴らす*/
+	if (m_select != prevSelect)
+	{
+		m_soundManager->PlaySE(EnSound::MenuSelect);
 	}
 
 	UpdateCursor();

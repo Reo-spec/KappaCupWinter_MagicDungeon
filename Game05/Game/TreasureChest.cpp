@@ -5,6 +5,7 @@
 #include "MagicManager.h"
 #include "PressAUI.h"
 #include "ItemLogUI.h"
+#include "SoundManager.h"
 
 namespace
 {
@@ -115,6 +116,10 @@ void TreasureChest::Update()
 		openEffect->Init(OPEN_EFFECT_NUMBER);
 		openEffect->SetPosition(m_position);
 		openEffect->Play();
+
+		/**ふたが開く音と、光の音をいっしょに鳴らす*/
+		m_soundManager->PlaySE(EnSound::OpenChest);
+		m_soundManager->PlaySE(EnSound::OpenChestLight);
 
 		if (m_torch == true) {
 			

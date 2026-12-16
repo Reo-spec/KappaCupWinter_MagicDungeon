@@ -5,6 +5,7 @@
 #include "Map.h"
 #include "Torch.h"
 #include "PlayRecord.h"
+#include "SoundManager.h"
 
 namespace
 {
@@ -35,6 +36,9 @@ namespace
 
 	/**プレイヤーが撃つ魔法のレベル（β版は Lv1 だけ）*/
 	static constexpr int PLAYER_MAGIC_LEVEL = 1;
+
+	/**残りの HP がこの割合以下になったら、知らせる音を鳴らす（2 割）*/
+	static constexpr float LOW_HP_RATE = 0.2f;
 
 	/**ダッシュ回避の時間と速さ（0.3 秒で 225 進む）*/
 	static constexpr float DASH_TIME = 0.3f;//TODO(仕様未定)
@@ -84,7 +88,63 @@ Player::Player() {
 
 Player::~Player()
 {
+	/**足音はくり返しなので、Player が消えるとき（もう一度遊ぶとき）に止める*/
+	if (m_footstepSound != nullptr)
+	{
+		DeleteGO(m_footstepSound);
+		m_footstepSound = nullptr;
+	}
+}
 
+void Player::UpdateFootstepSound()
+{
+	/**ゲームの場面で、凍っていないときだけ、歩き（1）と走り（3）の足音を鳴らす*/
+	int nextState = 0;
+	if (m_scene == EnScene::Play && m_magicInfluence.IsFrozen() == false)
+	{
+		if (playerState == 1 || playerState == 3)
+		{
+			nextState = playerState;
+		}
+	}
+
+	/**ステートが変わっていなければ、今の足音のまま*/
+	if (nextState == m_footstepState)
+	{
+		return;
+	}
+	m_footstepState = nextState;
+
+	if (m_footstepSound != nullptr)
+	{
+		DeleteGO(m_footstepSound);
+		m_footstepSound = nullptr;
+	}
+
+	if (nextState == 1)
+	{
+		m_footstepSound = m_soundManager->PlayLoopSE(EnSound::Walk);
+	}
+	if (nextState == 3)
+	{
+		m_footstepSound = m_soundManager->PlayLoopSE(EnSound::Run);
+	}
+}
+
+void Player::UpdateLowHpSound()
+{
+	bool isLowHp = false;
+	if (m_baseStatus.hp <= m_baseStatus.maxHp * LOW_HP_RATE)
+	{
+		isLowHp = true;
+	}
+
+	/**2 割より上から 2 割以下になった瞬間だけ鳴らす（回復して上にもどれば、また鳴る）*/
+	if (isLowHp && m_isLowHp == false)
+	{
+		m_soundManager->PlaySE(EnSound::PlayerLowHp);
+	}
+	m_isLowHp = isLowHp;
 }
 
 void Player::Render(RenderContext& rc)
@@ -142,6 +202,10 @@ void Player::UpdateAfterModel()
 }
 
 void Player::UpdateAction() {
+
+	/**足音と HP の音は、場面の切り上げより先に見る（クリア画面などで足音が鳴り続けないように）*/
+	UpdateFootstepSound();
+	UpdateLowHpSound();
 
 	if (m_scene == EnScene::Start)
 	{
@@ -376,7 +440,7 @@ void Player::isTorch()
 	{
 		if (g_pad[0]->IsTrigger(enButtonB) && m_isMagicListOpen == false && m_magicManager->GetTorchCount() > 0) {
 			if (m_torch == nullptr) {
-				m_torch = std::make_unique<Torch>();
+				m_torch = std::make_unique<Torch>(m_soundManager);
 			}
 			else
 			{
@@ -384,10 +448,16 @@ void Player::isTorch()
 			}
 		}
 
+		/**たいまつが 1 本もないときに B を押したら、できない音を鳴らす*/
+		if (g_pad[0]->IsTrigger(enButtonB) && m_isMagicListOpen == false && m_magicManager->GetTorchCount() == 0) {
+			m_soundManager->PlaySE(EnSound::CantAction);
+		}
+
 
 		if (g_pad[0]->IsTrigger(enButtonRB3) && m_isMagicListOpen == false && m_torch != nullptr) 
 		{
 			m_map->PlaceFloorTorch(m_position);
+			m_soundManager->PlaySE(EnSound::SetTorch);
 
 			m_magicManager->UseTorch();
 
@@ -473,6 +543,7 @@ void Player::ShotMagic()
 			int healHP = static_cast<int>(m_baseStatus.maxHp * m_magicManager->GetHealStatus().healRate);
 			Heal(healHP);
 			m_magicManager->UseMagic(currentMagic);
+			m_soundManager->PlayMagicSE(currentMagic, PLAYER_MAGIC_LEVEL, m_position);
 
 			playerState = 2;
 			m_attackStateTimer = PLAYER_ATTACK_STATE_TIME;
@@ -497,9 +568,11 @@ void Player::ShotMagic()
 		}
 
 		magic->SetMap(m_map);
+		magic->SetSoundManager(m_soundManager);
 		magic->Init(modelPath, status);
 		m_magicManager->UseMagic(currentMagic);
 		magic->SetPositionAndDirection(magicPos, magicDir);
+		m_soundManager->PlayMagicSE(currentMagic, PLAYER_MAGIC_LEVEL, m_position);
 
 		playerState = 2;
 		m_attackStateTimer = PLAYER_ATTACK_STATE_TIME;
@@ -540,6 +613,8 @@ void Player::Die()
 	}
 
 	m_baseStatus.hp = m_baseStatus.maxHp;
+
+	m_soundManager->PlaySE(EnSound::PlayerDie);
 
 	/**クリア画面に出す、死んだ回数を足す*/
 	if (m_playRecord != nullptr)
@@ -588,7 +663,7 @@ void Player::UpdateStartScene()
 	{
 		if (m_torch == nullptr)
 		{
-			m_torch = std::make_unique<Torch>();
+			m_torch = std::make_unique<Torch>(m_soundManager);
 		}
 		else
 		{
@@ -640,8 +715,10 @@ void Player::ShotStartMagic()
 
 	AttackMagic* magic = NewGO<AttackMagic>(0, "magic");
 	magic->SetMap(m_map);
+	magic->SetSoundManager(m_soundManager);
 	magic->Init(modelPath, status);
 	magic->SetPositionAndDirection(magicPos, direction);
+	m_soundManager->PlayMagicSE(EnMagicType::Fire, PLAYER_MAGIC_LEVEL, m_position);
 
 	m_handLightTimer = START_HAND_LIGHT_TIME;
 	m_startCoolDownTimer = status.m_maxCoolDown;

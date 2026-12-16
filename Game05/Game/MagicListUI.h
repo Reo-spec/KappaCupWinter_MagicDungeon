@@ -2,6 +2,7 @@
 #include "Magic.h"
 
 class MagicManager;
+class SoundManager;
 
 class MagicListUI:public IGameObject
 {
@@ -13,12 +14,16 @@ public:
 
 	void SetMagicManager(MagicManager* magicManager) { m_magicManager = magicManager; }
 
+	/**一覧を開く・閉じる・カーソルを動かす・選ぶときの音を鳴らすため*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
+
 private:
 
 	/**Yボタン押したときに見える魔法かどうか*/
 	bool IsShowMagic(EnMagicType magicType)const;
 
 	MagicManager* m_magicManager = nullptr;
+	SoundManager* m_soundManager = nullptr;
 
 	SpriteRender m_magicListBg;
 

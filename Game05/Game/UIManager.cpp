@@ -96,6 +96,13 @@ void UIManager::SetMagicManager(MagicManager* magicManager)
 	m_torchCountUI->SetMagicManager(m_magicManager);
 }
 
+void UIManager::SetSoundManager(SoundManager* soundManager)
+{
+	m_magicListUI->SetSoundManager(soundManager);
+	m_magicSelectUI->SetSoundManager(soundManager);
+	m_itemLogUI->SetSoundManager(soundManager);
+}
+
 void UIManager::SetPlayer(Player* player)
 {
 	m_player = player;

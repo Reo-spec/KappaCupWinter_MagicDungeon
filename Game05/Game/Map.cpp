@@ -299,6 +299,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetSoundManager(m_soundManager);
 				tc->SetScene(m_scene);
 			}
 			if (mapText == 'F')
@@ -314,6 +315,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetSoundManager(m_soundManager);
 				tc->SetScene(m_scene);
 			}
 			if (mapText == 'I') 
@@ -329,6 +331,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetSoundManager(m_soundManager);
 				tc->SetScene(m_scene);
 			}
 			if (mapText == 'T')
@@ -343,6 +346,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetSoundManager(m_soundManager);
 				tc->SetScene(m_scene);
 			}
 			if (mapText == 'H')
@@ -357,6 +361,7 @@ bool Map::Start()
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetSoundManager(m_soundManager);
 				tc->SetScene(m_scene);
 			}
 
@@ -375,6 +380,7 @@ if (mapText == 'L')
 				tc->SetMagicManager(m_magicManager);
 				tc->SetPressA(m_pressAUI);
 				tc->SetItemLog(m_itemLogUI);
+				tc->SetSoundManager(m_soundManager);
 				tc->SetScene(m_scene);
 			}
 			
@@ -456,6 +462,9 @@ void Map::CreateEnemy(EnEnemyType enemyType, const Vector3& position)
 	/**死んだら倒した数を足してもらうため、遊んだ記録を渡す*/
 	enemy->SetPlayRecord(m_playRecord);
 
+	/**魔法を撃った音・当たった音を鳴らすため、音の係を渡す*/
+	enemy->SetSoundManager(m_soundManager);
+
 	//敵は MagicManager を知らないので、Map が数値を取り出してコピーを渡す（C2）
 	enemy->SetMagicStatusAndPath(
 		m_magicManager->GetBaseStatus(enemy->GetEnemyMagic(), ENEMY_MAGIC_LEVEL),
@@ -507,6 +516,19 @@ void Map::SetScene(const EnScene scene)
 			chest->SetScene(scene);
 		}
 	}
+}
+
+bool Map::IsEnemyChasing()const
+{
+	for (int i = 0; i < m_enemies.size(); i++)
+	{
+		IEnemy* enemy = m_enemies[i].Get();
+		if (enemy != nullptr && enemy->IsChasePlayer())
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void Map::SetEnemyStop(const bool isStop)

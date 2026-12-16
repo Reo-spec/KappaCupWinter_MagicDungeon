@@ -13,6 +13,8 @@
 #include "PlayRecord.h"
 /**本体を持たせるため前方宣言では足りない*/
 #include "KillReward.h"
+/**本体を持たせるため前方宣言では足りない*/
+#include "SoundManager.h"
 
 class Player;
 class Map;
@@ -56,6 +58,9 @@ private:
 	GameCamera* m_gameCamera=nullptr;
 
 	MagicManager m_magicManager;
+
+	/**音の係。Map（→ 敵・宝箱）・Player・UIManager・スタート画面に配る*/
+	SoundManager m_soundManager;
 
 	/**遊んだ記録（タイム・倒した数・死んだ回数）。Player と Map（→ 敵）にポインタを配る*/
 	PlayRecord m_playRecord;

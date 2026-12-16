@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "ItemLogUI.h"
+#include "SoundManager.h"
 
 namespace
 {
@@ -135,6 +136,9 @@ void ItemLogUI::Render(RenderContext& rc)
 
 void ItemLogUI::AddMagicLog(const EnMagicType magicType)
 {
+	/**アイテムを手に入れたログの音（クールダウンのログは KillReward が別の音を鳴らす）*/
+	m_soundManager->PlaySE(EnSound::GetItem);
+
 	if (magicType == EnMagicType::Stone)
 	{
 		AddLog(L"石の魔法をゲットした", false);
@@ -162,6 +166,8 @@ void ItemLogUI::AddTorchLog(const int torchCount)
 	/**本数を文字にして「たいまつ x20 をゲットした」の形にする*/
 	wchar_t text[32];
 	swprintf_s(text, L"たいまつ x%d をゲットした", torchCount);
+
+	m_soundManager->PlaySE(EnSound::GetItem);
 
 	AddLog(text, false);
 }

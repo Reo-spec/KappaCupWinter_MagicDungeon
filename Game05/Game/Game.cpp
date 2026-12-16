@@ -32,12 +32,21 @@ bool Game::Start()
 	コンストラクタ（MagicManager の）ではなく、フレームの中で呼ばれる Start で読む*/
 	m_magicManager.ResistEffects();
 
+	/**音のファイルを読み込む（MagicManager のエフェクトと同じく Start で読む）*/
+	m_soundManager.ResistSounds();
+
+	/**スタート画面からダンジョンまで、同じ曲を続けて鳴らす*/
+	m_soundManager.PlayDungeonBGM();
+
 	g_loadTimePanel.Begin("Map (constructor)");
 	m_map = NewGO<Map>(0, "map");
 	g_loadTimePanel.End("Map (constructor)");
 
 	/**宝箱に魔法を渡すためにMAPを経由している*/
 	m_map->SetMagicManager(&m_magicManager);
+
+	/**敵と宝箱に音の係を渡すため、Map を経由する*/
+	m_map->SetSoundManager(&m_soundManager);
 
 	g_loadTimePanel.Begin("  Player (constructor)");
 	m_player = NewGO<Player>(0, "player");
@@ -48,6 +57,8 @@ bool Game::Start()
 
 	/**プレイヤーが魔法を聞く*/
 	m_player->SetMagicManager(&m_magicManager);
+
+	m_player->SetSoundManager(&m_soundManager);
 
 	m_player->SetMap(m_map);
 
@@ -63,6 +74,7 @@ bool Game::Start()
 	m_uiManager = NewGO<UIManager>(0, "uiManager");
 	m_uiManager->SetMagicManager(&m_magicManager);
 	m_uiManager->SetPlayer(m_player);
+	m_uiManager->SetSoundManager(&m_soundManager);
 
 
 	/**セッターゲッターの使い方のわかりやすい例
@@ -78,6 +90,7 @@ bool Game::Start()
 	m_killReward.SetMagicManager(&m_magicManager);
 	m_killReward.SetItemLog(m_uiManager->GetItemLog());
 	m_killReward.SetRewardGlow(m_uiManager->GetRewardGlow());
+	m_killReward.SetSoundManager(&m_soundManager);
 
 
 	/**デバッグGUI：魔法を持つ・持たないを切り替えるパネル（中身は DebugMagicPanel）*/
@@ -94,6 +107,7 @@ bool Game::Start()
 
 	/**スタート画面の絵（ゲーム名・選ぶ所・ヒント）*/
 	m_startScreenUI = NewGO<StartScreenUI>(0, "startScreenUI");
+	m_startScreenUI->SetSoundManager(&m_soundManager);
 
 	/**一人称の間は、魔法使いの体を隠す*/
 	m_player->SetHideBody(true);
@@ -119,6 +133,12 @@ void Game::Update()
 		m_prevResultUI = nullptr;
 	}
 
+	/**敵の音を遠いほど小さくするため、聞く人（プレイヤー）の位置を教える*/
+	m_soundManager.SetListenerPosition(m_player->GetPosition());
+
+	/**BGM の音量を入れかえる（クリア画面の曲に変えるときも、ここで進める）*/
+	m_soundManager.UpdateBGM();
+
 	if (m_scene == EnScene::Clear)
 	{
 		/**クリア画面で全部出たあと A が押されたら、もう一度ロードする*/
@@ -134,6 +154,7 @@ void Game::Update()
 		/**「ゲームスタート」を選んで A を押したら、カメラを引く。「メニュー」は今は何もしない*/
 		if (g_pad[0]->IsTrigger(enButtonA) && m_startScreenUI->IsSelectGameStart())
 		{
+			m_soundManager.PlaySE(EnSound::MenuPressA);
 			ChangeScene(EnScene::CameraChange);
 		}
 		return;
@@ -156,6 +177,9 @@ void Game::Update()
 	}
 
 	m_magicManager.CoolDownLimit();
+
+	/**敵に追いかけられていたら、BGM を速い曲にする*/
+	m_soundManager.SetEnemyFound(m_map->IsEnemyChasing());
 
 	/**倒した数が 5 体ふえていたら、ごほうびを出す*/
 	m_killReward.Update();
@@ -234,6 +258,9 @@ void Game::ChangeScene(const EnScene scene)
 
 		m_resultUI = NewGO<ResultUI>(0, "resultUI");
 		m_resultUI->SetPlayRecord(m_playRecord);
+
+		/**ダンジョンの曲をフェードアウトして、クリアの曲にする*/
+		m_soundManager.PlayClearBGM();
 	}
 }
 

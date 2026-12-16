@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "Magic.h"
 
+class SoundManager;
+
 /**宝箱を開けたときに、手に入れたものを画面の左はしにログで出す*/
 class ItemLogUI:public IGameObject
 {
@@ -25,6 +27,9 @@ public:
 	/**ごほうびで選ばれた魔法が、もう縮みきっていたときのログを出す（光らせない。例：この魔法はこれ以上強くならない：炎）*/
 	void AddCoolDownMaxLog(const EnMagicType magicType);
 
+	/**アイテムのログを出すときの音を鳴らすため*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
+
 private:
 
 	/**新しいログをいちばん上に出す。前のログは1つずつ下へずらす。isGlow が true のログは光らせる*/
@@ -47,5 +52,7 @@ private:
 
 	/**今出ているログの数*/
 	int m_logCount = 0;
+
+	SoundManager* m_soundManager = nullptr;
 
 };

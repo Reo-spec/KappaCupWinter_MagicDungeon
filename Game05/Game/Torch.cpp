@@ -1,6 +1,7 @@
 ﻿#include "stdafx.h"
 #include "Torch.h"
 #include "Magic.h"
+#include "SoundManager.h"
 
 
 namespace
@@ -60,8 +61,12 @@ namespace
 }
 
 
-Torch::Torch()
+Torch::Torch(SoundManager* soundManager)
 {
+	/** 火がつく音を 1 回鳴らし、持っている間は燃える音をくり返す */
+	soundManager->PlaySE(EnSound::TorchFire);
+	m_burnSound = soundManager->PlayLoopSE(EnSound::TorchBurn);
+
 	m_pointLight = g_sceneLight->NewPointLight();
 	m_pointLight ->SetColor(POINT_LIGHT_COLOR);
 	m_pointLight ->SetRange(POINT_LIGHT_RANGE);
@@ -89,6 +94,12 @@ Torch::~Torch()
 	if (m_flameEffect != nullptr) {
 		m_flameEffect->Stop();
 		m_flameEffect = nullptr;
+	}
+
+	/** 燃える音はくり返しなので、たいまつを消すときに止める */
+	if (m_burnSound != nullptr) {
+		DeleteGO(m_burnSound);
+		m_burnSound = nullptr;
 	}
 }
 

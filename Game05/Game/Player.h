@@ -7,6 +7,7 @@ class MagicManager;
 class Map;
 class Torch;
 class PlayRecord;
+class SoundManager;
 
 
 class Player :  public Character
@@ -23,6 +24,9 @@ public:
 
 	/**遊んだ記録をいれるもの（死んだら死んだ回数を足す）*/
 	void SetPlayRecord(PlayRecord* playRecord) { m_playRecord = playRecord; }
+
+	/**魔法を撃つ・たいまつを置く音を鳴らすため*/
+	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
 
 	/**手に持つたいまつも描く*/
 	void Render(RenderContext& rc)override;
@@ -56,6 +60,12 @@ private:
 	void ShotMagic();
 
 	void isTorch();
+
+	/**歩き・走りの足音を、ステートに合わせて鳴らす・止める*/
+	void UpdateFootstepSound();
+
+	/**残りの HP が 2 割になった瞬間に、知らせる音を鳴らす*/
+	void UpdateLowHpSound();
 
 	//魔法発射の向きの計算用の関数
 	Vector3 CalcMagicDirection();
@@ -106,10 +116,20 @@ private:
 	MagicManager* m_magicManager = nullptr;
 	Map* m_map = nullptr;
 	PlayRecord* m_playRecord = nullptr;
+	SoundManager* m_soundManager = nullptr;
 
 	bool m_isMagicListOpen = false;
 
 	std::unique_ptr<Torch> m_torch = nullptr;
+
+	/**今鳴らしている足音（くり返しなので、止めるときに DeleteGO する）*/
+	SoundSource* m_footstepSound = nullptr;
+
+	/**今鳴らしている足音のステート（1 = 歩き、3 = 走り、0 = 鳴らしていない）*/
+	int m_footstepState = 0;
+
+	/**残りの HP が 2 割以下か（2 割になった瞬間だけ音を鳴らすため）*/
+	bool m_isLowHp = false;
 
 	/**たいまつを持つ左手の骨の番号*/
 	int m_handBoneId = -1;
