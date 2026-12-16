@@ -74,6 +74,14 @@ void Character::Heal(const int heal)
 	}
 }
 
+void Character::ReceiveMagic(const EnMagicType magicType, const int level, const AttackValue damage)
+{
+	/**弾が当たったときと同じく、効果を出してからダメージを受ける*/
+	m_magicInfluence.StartInfluence(magicType, level);
+
+	Damage(damage);
+}
+
 void Character::UpdateAction() 
 {
 	// 何もしない。行動の中身は子（Player など）の UpdateAction に書く
@@ -135,9 +143,7 @@ void Character::CheckHitMagic(const char* magicName)
 		}
 
 		/**魔法の処理を渡す*/
-		m_magicInfluence.StartInfluence(magic->GetMagicType());
-
-		Damage(magic->GetAttackValue());
+		ReceiveMagic(magic->GetMagicType(), magic->GetLevel(), magic->GetAttackValue());
 		magic->PlayHitEffect();
 		DeleteGO(magic);
 

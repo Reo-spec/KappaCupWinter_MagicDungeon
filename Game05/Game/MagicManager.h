@@ -19,8 +19,8 @@ public:
 
 	/**指定した番号(0~2)のスロットに入っている魔法に返す*/
 	EnMagicType GetNumberISlot(int slotNumber)const { return m_magicSlot[slotNumber]; }
-	/**下で指定した魔法の基本ステ‐タスを返す*/
-	AttackMagicStatus GetBaseStatus(EnMagicType magicType)const { return m_baseStatus[static_cast<int>(magicType)]; }
+	/**下で指定した魔法の、指定したレベル（1 か 2）の基本ステ‐タスを返す*/
+	AttackMagicStatus GetBaseStatus(EnMagicType magicType, int level)const { return m_baseStatus[level - 1][static_cast<int>(magicType)]; }
 	/**指定した魔法のモデルパスを返す*/
 	const char* GetModelPath(EnMagicType magicType)const { return m_modelPath[static_cast<int>(magicType)]; }
 
@@ -89,8 +89,9 @@ private:
 	/**撃つための3つのスロット*/
 	EnMagicType m_magicSlot[3];
 
-	/**魔法ごとの基本ステータスを箱に格納物*/
-	AttackMagicStatus m_baseStatus[static_cast<int>(EnMagicType::Max)];
+	/**魔法ごとの基本ステータスを箱に格納物
+	[レベル - 1][魔法の種類] の表。[0] が Lv1、[1] が Lv2*/
+	AttackMagicStatus m_baseStatus[MAX_MAGIC_LEVEL][static_cast<int>(EnMagicType::Max)];
 
 	const char* m_modelPath[static_cast<int>(EnMagicType::Max)];
 
@@ -98,8 +99,8 @@ private:
 
 	/**魔法のエフェクトごとのパスを渡している
 	2バイトで渡す文字列の型*/
-	const char16_t* m_effectPath[static_cast<int>(EnMagicType::Max)];
-	const char16_t* m_hitEffectPath[static_cast<int>(EnMagicType::Max)];
+	const char16_t* m_effectPath[MAX_MAGIC_LEVEL][static_cast<int>(EnMagicType::Max)];
+	const char16_t* m_hitEffectPath[MAX_MAGIC_LEVEL][static_cast<int>(EnMagicType::Max)];
 
 
 	float m_coolDownTimer[static_cast<int>(EnMagicType::Max)] ;

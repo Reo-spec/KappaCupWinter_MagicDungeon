@@ -9,6 +9,9 @@ namespace
 	/**燃焼だめーじの間隔*/
 	static constexpr float BURN_DAMAGE_INTERVAL = 3.0f;//TODO(仕様未定)
 
+	/**レベル2の燃焼ダメージの間隔（燃える時間は同じなので、ダメージの回数がふえる）*/
+	static constexpr float BURN_DAMAGE_INTERVAL_LV2 = 1.0f;//TODO(仕様未定)
+
 	/**燃える時間*/
 	static constexpr float BURN_REMAINING_TIME = 6.0f;//TODO(仕様未定)
 
@@ -22,7 +25,7 @@ namespace
 	static constexpr float FROZEN_TIME_RESET_TIME = 4.0f;//TODO(仕様未定)
 }
 
-void MagicInfluence::StartInfluence(const EnMagicType magicType) 
+void MagicInfluence::StartInfluence(const EnMagicType magicType, const int level) 
 {
 	switch (magicType) 
 	{
@@ -30,6 +33,9 @@ void MagicInfluence::StartInfluence(const EnMagicType magicType)
 		m_burnState.remainingTime = BURN_REMAINING_TIME;
 		m_burnState.damage = ONCE_FIRE_DAMAGE;
 		m_burnState.damageInterval = BURN_DAMAGE_INTERVAL;
+		if (level >= 2) {
+			m_burnState.damageInterval = BURN_DAMAGE_INTERVAL_LV2;
+		}
 
 		m_burnState.intervalTimer = 0.0f;
 		break;

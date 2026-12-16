@@ -33,6 +33,9 @@ namespace
 	/**スタート画面のたいまつの光の位置（左手から、この高さだけ上。炎のあたり）*/
 	static constexpr float START_TORCH_LIGHT_HEIGHT = 30.0f;//TODO(仕様未定)
 
+	/**プレイヤーが撃つ魔法のレベル（β版は Lv1 だけ）*/
+	static constexpr int PLAYER_MAGIC_LEVEL = 1;
+
 	/**ダッシュ回避の時間と速さ（0.3 秒で 225 進む）*/
 	static constexpr float DASH_TIME = 0.3f;//TODO(仕様未定)
 	static constexpr float DASH_SPEED = 750.0f;//TODO(仕様未定)
@@ -475,7 +478,7 @@ void Player::ShotMagic()
 			m_attackStateTimer = PLAYER_ATTACK_STATE_TIME;
 
 			EffectEmitter* effect = NewGO<EffectEmitter>(0, "effect");
-			effect->Init(GetMagicEffectNumber(EnMagicType::Heal));
+			effect->Init(GetMagicEffectNumber(EnMagicType::Heal, PLAYER_MAGIC_LEVEL));
 			effect->SetScale(50.0f);
 			effect->SetPosition(m_position);
 			effect->Play();
@@ -485,7 +488,7 @@ void Player::ShotMagic()
 
 		//魔法の種類ごとにモデルとステータスを決める
 		const char* modelPath = m_magicManager->GetModelPath(currentMagic);
-		AttackMagicStatus status = m_magicManager->GetBaseStatus(currentMagic);
+		AttackMagicStatus status = m_magicManager->GetBaseStatus(currentMagic, PLAYER_MAGIC_LEVEL);
 
 		AttackMagic* magic = NewGO<AttackMagic>(0, "magic");
 
@@ -622,7 +625,7 @@ void Player::ShotStartMagic()
 
 	/**炎を持っていなくても撃てる。ダメージはなし。クールダウンはゲーム中の炎と同じ長さ*/
 	const char* modelPath = m_magicManager->GetModelPath(EnMagicType::Fire);
-	AttackMagicStatus status = m_magicManager->GetBaseStatus(EnMagicType::Fire);
+	AttackMagicStatus status = m_magicManager->GetBaseStatus(EnMagicType::Fire, PLAYER_MAGIC_LEVEL);
 	status.m_attackValue = 0;
 
 	AttackMagic* magic = NewGO<AttackMagic>(0, "magic");

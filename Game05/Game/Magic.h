@@ -14,12 +14,31 @@ enum class EnMagicType : uint8_t
 	None
 };
 
+/**魔法のレベルの最大（今は Lv1 と Lv2。ボスの Lv3 を作るときに 3 にする）*/
+static constexpr int MAX_MAGIC_LEVEL = 2;
+
 /**ここでは魔法のエフェクト番号を取得している*/
 /**inlineとはヘッダに関数の中身まで書くときに付ける印*/
-inline int GetMagicEffectNumber(const EnMagicType magicType) { return static_cast<int>(magicType); }
+/**Lv1 は 0〜、Lv2 は Max * 4 〜 の番号にする（Max * 2 と Max * 2 + 1 はたいまつと宝箱が使っているので、そこをさける）*/
+inline int GetMagicEffectNumber(const EnMagicType magicType, const int level)
+{
+	if (level >= 2) {
+		return static_cast<int>(EnMagicType::Max) * 4 + static_cast<int>(magicType);
+	}
+	return static_cast<int>(magicType);
+}
 
 /**+の意味は球の番号と着弾の番号かを区別するため*/
-inline int GetMagicHitEffectNumber(const EnMagicType magicType) { return static_cast<int>(EnMagicType::Max) + static_cast<int>(magicType); }
+inline int GetMagicHitEffectNumber(const EnMagicType magicType, const int level)
+{
+	if (level >= 2) {
+		return static_cast<int>(EnMagicType::Max) * 5 + static_cast<int>(magicType);
+	}
+	return static_cast<int>(EnMagicType::Max) + static_cast<int>(magicType);
+}
+
+/**雷の Lv2 の予告の線のエフェクト番号*/
+static constexpr int THUNDER_WARN_EFFECT_NUMBER = static_cast<int>(EnMagicType::Max) * 6;
 
 
 /**
@@ -44,6 +63,8 @@ struct AttackMagicStatus : public IMagicStatus
 	float m_maxLifeTime = 0.0f;
 	//魔法の種類を見る
 	EnMagicType m_magicType=EnMagicType::None;
+	/**魔法のレベル（1 か 2）。当たったときの効果とエフェクトを切りかえるのに使う*/
+	int m_level = 1;
 };
 
 
@@ -118,6 +139,9 @@ public:
 
 	//魔法の種類を返す
 	EnMagicType GetMagicType() { return As()->m_magicType; }
+
+	/**魔法のレベルを返す*/
+	int GetLevel() { return As()->m_level; }
 
 	void SetMap(const Map* map) { m_map = map; }
 

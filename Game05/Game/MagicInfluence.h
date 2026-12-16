@@ -35,8 +35,8 @@ class MagicInfluence
 {
 public:
 
-	/**魔法が当たったときに、その種類にあった効果を出す*/
-	void StartInfluence(const EnMagicType magicType);
+	/**魔法が当たったときに、その種類とレベルにあった効果を出す*/
+	void StartInfluence(const EnMagicType magicType, const int level);
 
 	/**燃焼の時間を数えて、このフレームに受けるダメージを返す*/
 	AttackValue CountDownBurn();

@@ -27,6 +27,9 @@ namespace
 	/**1マスの大きさ*/
 	static constexpr float CELL_SIZE = 400.0f;//TODO(仕様未定)
 
+	/**敵が撃つ魔法のレベル*/
+	static constexpr int ENEMY_MAGIC_LEVEL = 2;//TODO(仕様未定)
+
 	/**世界の座標を渡す*/
 	static const Vector3  MAZE_CORNER_POSITION = Vector3(-11.5f * CELL_SIZE, 0.0f, 35.5f * CELL_SIZE);
 
@@ -455,7 +458,7 @@ void Map::CreateEnemy(EnEnemyType enemyType, const Vector3& position)
 
 	//敵は MagicManager を知らないので、Map が数値を取り出してコピーを渡す（C2）
 	enemy->SetMagicStatusAndPath(
-		m_magicManager->GetBaseStatus(enemy->GetEnemyMagic()),
+		m_magicManager->GetBaseStatus(enemy->GetEnemyMagic(), ENEMY_MAGIC_LEVEL),
 		m_magicManager->GetModelPath(enemy->GetEnemyMagic())
 	);
 

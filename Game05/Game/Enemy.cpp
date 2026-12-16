@@ -3,6 +3,7 @@
 #include "Player.h"
 #include "DebugLoadTimePanel.h"
 #include "PlayRecord.h"
+#include "Map.h"
 
 namespace
 {
@@ -31,6 +32,29 @@ namespace
 	static constexpr float RAY_END_OFFSET_Y = 65.0f;
 	/**レイの終わりを、敵の真ん中から手前に戻す長さ*/
 	static constexpr float RAY_END_BACK_LENGTH = 50.0f;
+
+	/**魔法のエフェクトの大きさ（Magic.cpp の MAGIC_EFFECT_SCALE と同じ値）*/
+	static constexpr float ENEMY_MAGIC_EFFECT_SCALE = 50.0f;
+
+	/**氷のレベル2の範囲の半径（通路の端から端くらい）*/
+	static constexpr float ICE_AREA_RADIUS = 200.0f;//TODO(仕様未定)
+	/**氷の範囲が広がっている間、当たりを残しておく時間（あとから入っても凍るように）*/
+	static constexpr float ICE_AREA_HIT_TIME = 0.3f;//TODO(仕様未定)
+
+	/**雷のビームのいちばん長い長さ（通路2枚分）*/
+	static constexpr float THUNDER_BEAM_LENGTH = 800.0f;//TODO(仕様未定)
+	/**ビームの真ん中の線から、この距離までなら当たる*/
+	static constexpr float THUNDER_BEAM_WIDTH = 68.0f;//TODO(仕様未定)
+	/**撃つこの時間前に、ねらう向きを止める*/
+	static constexpr float THUNDER_AIM_LOCK_TIME = 0.1f;//TODO(仕様未定)
+	/**ビームが壁に当たっていないかを、この長さごとに調べる*/
+	static constexpr float THUNDER_BEAM_STEP = 20.0f;
+	/**ビームの出る高さ*/
+	static constexpr float THUNDER_BEAM_HEIGHT = 75.0f;
+	/**ビームの出る所を、敵の真ん中から前に出す長さ*/
+	static constexpr float THUNDER_BEAM_START_OFFSET = 50.0f;
+	/**ビームと予告の線のエフェクトを作ったときの長さ（エフェクトの 16 × 大きさ 50）*/
+	static constexpr float THUNDER_BEAM_EFFECT_LENGTH = 800.0f;
 
 
 	static constexpr EnemyStatus FIRE_ENEMY_STATUS =
@@ -123,6 +147,9 @@ void IEnemy::UpdateAction()
 		m_modelRender.PlayAnimation(enEnemyAnimationClip_Idle);
 		return;
 	}
+
+	/**氷の範囲は、撃った敵が凍ったり死んだりしても残すので、切り上げより先に数える*/
+	UpdateIceAreaHit();
 
 	if (m_magicInfluence.IsFrozen())
 	{
@@ -301,9 +328,26 @@ void IEnemy::Render(RenderContext& rc)
 	}
 }
 
+IEnemy::~IEnemy()
+{
+	/**予告の線はくり返し出るエフェクトなので、止めないと残り続ける*/
+	if (m_warnEffect != nullptr)
+	{
+		m_warnEffect->Stop();
+		m_warnEffect = nullptr;
+	}
+}
+
 void IEnemy::Die()
 {
 	m_isAlive = false;
+
+	/**ためている間に倒されたら、予告の線を消す*/
+	if (m_warnEffect != nullptr)
+	{
+		m_warnEffect->Stop();
+		m_warnEffect = nullptr;
+	}
 
 	/**クリア画面に出す、倒した数を足す（Character::Damage が HP 0 になったときに 1 回だけ呼ぶ）*/
 	if (m_playRecord != nullptr)
@@ -382,6 +426,16 @@ void IEnemy::MagicAttack()
 		return;
 	}
 
+	/**レベル2の氷と雷は弾を撃たない*/
+	if (m_attackMagicStatus.m_level >= 2 && m_attackMagicStatus.m_magicType == EnMagicType::Ice) {
+		IceAreaAttack();
+		return;
+	}
+	if (m_attackMagicStatus.m_level >= 2 && m_attackMagicStatus.m_magicType == EnMagicType::Thunder) {
+		ThunderBeamAttack();
+		return;
+	}
+
 	//向いてる方向をとる
 	Vector3 diff = m_player->GetPosition()-m_position;
 	diff.y = 0.0f;
@@ -417,6 +471,13 @@ void IEnemy::CountDownMagicShot()
 	float deltaTime = g_gameTime->GetFrameDeltaTime();
 
 	m_magicTimer -= deltaTime;
+
+	/**雷のレベル2は、撃つ少し前までプレイヤーをねらい続け、そこでピタッと止める*/
+	if (m_attackMagicStatus.m_level >= 2 && m_attackMagicStatus.m_magicType == EnMagicType::Thunder) {
+		if (m_magicTimer > THUNDER_AIM_LOCK_TIME) {
+			UpdateThunderAim();
+		}
+	}
 
 	if (m_magicTimer <= 0.0f) {
 		MagicAttack();
@@ -455,6 +516,146 @@ void IEnemy::ReadyMagic()
 	m_magicTimer = ATTACK_FRAME_TIME;
 
 	m_isShotDone = false;
+
+	/**雷のレベル2は、ためている間に予告の線を出す*/
+	if (m_attackMagicStatus.m_level >= 2 && m_attackMagicStatus.m_magicType == EnMagicType::Thunder) {
+		/**前の線が残っていたら止めてから作る*/
+		if (m_warnEffect != nullptr) {
+			m_warnEffect->Stop();
+		}
+
+		m_warnEffect = NewGO<EffectEmitter>(0);
+		m_warnEffect->Init(THUNDER_WARN_EFFECT_NUMBER);
+		UpdateThunderAim();
+		m_warnEffect->Play();
+	}
+}
+
+void IEnemy::IceAreaAttack()
+{
+	/**敵の足もとに吹雪のエフェクトを出す*/
+	EffectEmitter* effect = NewGO<EffectEmitter>(0);
+	effect->Init(GetMagicEffectNumber(EnMagicType::Ice, m_attackMagicStatus.m_level));
+	effect->SetScale(Vector3(ENEMY_MAGIC_EFFECT_SCALE, ENEMY_MAGIC_EFFECT_SCALE, ENEMY_MAGIC_EFFECT_SCALE));
+	effect->SetPosition(m_position);
+	effect->Play();
+
+	/**ここから少しの間、範囲に入ったら当たる*/
+	m_iceAreaTimer = ICE_AREA_HIT_TIME;
+	m_isIceAreaHit = false;
+}
+
+void IEnemy::UpdateIceAreaHit()
+{
+	if (m_iceAreaTimer <= 0.0f) {
+		return;
+	}
+
+	m_iceAreaTimer -= g_gameTime->GetFrameDeltaTime();
+
+	/**1回の攻撃では1回だけ当てる*/
+	if (m_isIceAreaHit || m_player == nullptr) {
+		return;
+	}
+
+	Vector3 diff = m_player->GetPosition() - m_position;
+	diff.y = 0.0f;
+
+	if (diff.Length() <= ICE_AREA_RADIUS) {
+		m_player->ReceiveMagic(EnMagicType::Ice, m_attackMagicStatus.m_level, m_attackMagicStatus.m_attackValue);
+		m_isIceAreaHit = true;
+	}
+}
+
+void IEnemy::ThunderBeamAttack()
+{
+	/**撃ったら予告の線は消す*/
+	if (m_warnEffect != nullptr) {
+		m_warnEffect->Stop();
+		m_warnEffect = nullptr;
+	}
+
+	const Vector3 startPosition = GetBeamStartPosition();
+	const float length = CalcBeamLength(startPosition);
+
+	/**プレイヤーがビームの線の横、どれだけ離れているかを調べる*/
+	Vector3 toPlayer = m_player->GetPosition() - startPosition;
+	toPlayer.y = 0.0f;
+
+	/**内積で、ビームの向きにどれだけ進んだ所にいるかを出す*/
+	const float forwardLength = toPlayer.Dot(m_thunderDirection);
+
+	/**ビームの前と後ろの外にいたら当たらない*/
+	if (forwardLength >= 0.0f && forwardLength <= length) {
+		/**ビームの線からプレイヤーまでの横の長さ*/
+		Vector3 side = toPlayer - m_thunderDirection * forwardLength;
+
+		if (side.Length() <= THUNDER_BEAM_WIDTH) {
+			m_player->ReceiveMagic(EnMagicType::Thunder, m_attackMagicStatus.m_level, m_attackMagicStatus.m_attackValue);
+		}
+	}
+
+	//TODO(仕様未定) 当たったときのエフェクトをどこに出すか
+	EffectEmitter* effect = NewGO<EffectEmitter>(0);
+	effect->Init(GetMagicEffectNumber(EnMagicType::Thunder, m_attackMagicStatus.m_level));
+	SetBeamEffectTransform(effect, startPosition, length);
+	effect->Play();
+}
+
+void IEnemy::UpdateThunderAim()
+{
+	if (m_player == nullptr) {
+		return;
+	}
+
+	m_thunderDirection = m_player->GetPosition() - m_position;
+	m_thunderDirection.y = 0.0f;
+	m_thunderDirection.Normalize();
+
+	/**予告の線をねらう向きに合わせて動かす*/
+	if (m_warnEffect != nullptr) {
+		const Vector3 startPosition = GetBeamStartPosition();
+		SetBeamEffectTransform(m_warnEffect, startPosition, CalcBeamLength(startPosition));
+	}
+}
+
+Vector3 IEnemy::GetBeamStartPosition()const
+{
+	Vector3 startPosition = m_position + m_thunderDirection * THUNDER_BEAM_START_OFFSET;
+	startPosition.y += THUNDER_BEAM_HEIGHT;
+
+	return startPosition;
+}
+
+float IEnemy::CalcBeamLength(const Vector3& startPosition)const
+{
+	/**少しずつ先へのばして、壁があったらそこで止める*/
+	float length = 0.0f;
+	while (length < THUNDER_BEAM_LENGTH) {
+		Vector3 checkPosition = startPosition + m_thunderDirection * (length + THUNDER_BEAM_STEP);
+
+		if (m_map->IsWallAndCheckPosition(checkPosition)) {
+			break;
+		}
+
+		length += THUNDER_BEAM_STEP;
+	}
+
+	return length;
+}
+
+void IEnemy::SetBeamEffectTransform(EffectEmitter* effect, const Vector3& startPosition, const float length)
+{
+	/**エフェクトはビームの真ん中が中心なので、長さの半分だけ前に置く*/
+	Vector3 centerPosition = startPosition + m_thunderDirection * (length * 0.5f);
+	effect->SetPosition(centerPosition);
+
+	Quaternion rotation;
+	rotation.SetRotationYFromDirectionXZ(m_thunderDirection);
+	effect->SetRotation(rotation);
+
+	/**エフェクトは 800 の長さで作ったので、壁で短くなった分だけ奥行きをちぢめる*/
+	effect->SetScale(Vector3(ENEMY_MAGIC_EFFECT_SCALE, ENEMY_MAGIC_EFFECT_SCALE, ENEMY_MAGIC_EFFECT_SCALE * length / THUNDER_BEAM_EFFECT_LENGTH));
 }
 
 void IEnemy::PlayAnimation() 

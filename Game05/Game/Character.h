@@ -34,6 +34,9 @@ public:
 
 	void Heal(const int heal);
 
+	/**弾ではない魔法（敵の氷の範囲・雷のビーム）が当たったときに、効果とダメージを受ける*/
+	void ReceiveMagic(const EnMagicType magicType, const int level, const AttackValue damage);
+
 	Vector3 GetPosition()const { return m_position; }
 
 	/**HPバーが取得する*/

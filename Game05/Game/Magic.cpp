@@ -119,7 +119,7 @@ void AttackMagic::Init(const char* modelPath, const AttackMagicStatus& status)
 
 	if (modelPath == nullptr) {
 		m_effect = NewGO<EffectEmitter>(0);
-		m_effect->Init(GetMagicEffectNumber(status.m_magicType));
+		m_effect->Init(GetMagicEffectNumber(status.m_magicType, status.m_level));
 		m_effect->SetScale(Vector3(MAGIC_EFFECT_SCALE, MAGIC_EFFECT_SCALE, MAGIC_EFFECT_SCALE));
 	}
 	else {
@@ -147,7 +147,7 @@ void AttackMagic::PlayHitEffect()
 	}
 
 	EffectEmitter* hitEffect = NewGO<EffectEmitter>(0);
-	hitEffect->Init(GetMagicHitEffectNumber(As()->m_magicType));
+	hitEffect->Init(GetMagicHitEffectNumber(As()->m_magicType, As()->m_level));
 	hitEffect->SetScale(Vector3(MAGIC_EFFECT_SCALE, MAGIC_EFFECT_SCALE, MAGIC_EFFECT_SCALE));
 	hitEffect->SetPosition(m_position + MAGIC_COLLISION_OFFSET);
 	hitEffect->Play();

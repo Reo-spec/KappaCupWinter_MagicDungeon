@@ -84,7 +84,7 @@ protected:
 	void MoveToTarget(const Vector3&target);
 
 	IEnemy() {};
-	virtual ~IEnemy() {};
+	virtual ~IEnemy();
 
 	void Die()override;
 
@@ -101,6 +101,27 @@ protected:
 
 	/**魔法を撃つ準備(作業分け)*/
 	void ReadyMagic();
+
+	/**氷のレベル2：弾は撃たず、敵のまわりに範囲攻撃を出す*/
+	void IceAreaAttack();
+
+	/**氷の範囲が広がっている間、プレイヤーが入ったら当てる*/
+	void UpdateIceAreaHit();
+
+	/**雷のレベル2：一瞬のビームを出す*/
+	void ThunderBeamAttack();
+
+	/**雷のためている間、ねらう向きをプレイヤーに合わせ、予告の線を動かす*/
+	void UpdateThunderAim();
+
+	/**ビームの出る所（敵の少し前、この高さ）*/
+	Vector3 GetBeamStartPosition()const;
+
+	/**ビームの長さを決める（壁に当たったらそこで止まる）*/
+	float CalcBeamLength(const Vector3& startPosition)const;
+
+	/**ビームと予告の線のエフェクトを、出る所・向き・長さに合わせる*/
+	void SetBeamEffectTransform(EffectEmitter* effect, const Vector3& startPosition, const float length);
 
 	/**魔法とアニメーションの差を減らす関数*/
 	void CountDownMagicShot();
@@ -140,6 +161,18 @@ protected:
 
 	/**もう魔法を出したか*/
 	bool m_isShotDone = false;
+
+	/**氷の範囲の当たりが残っている時間*/
+	float m_iceAreaTimer = 0.0f;
+
+	/**氷の範囲がもうプレイヤーに当たったか（1回の攻撃で1回だけ当てる）*/
+	bool m_isIceAreaHit = false;
+
+	/**雷のビームをねらう向き*/
+	Vector3 m_thunderDirection;
+
+	/**雷の予告の線（ためている間だけある）*/
+	EffectEmitter* m_warnEffect = nullptr;
 
 	/**今の場面（Game から Map をとおして教えてもらう）*/
 	EnScene m_scene = EnScene::Start;
