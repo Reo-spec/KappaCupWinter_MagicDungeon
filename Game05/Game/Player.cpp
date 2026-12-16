@@ -32,6 +32,13 @@ namespace
 
 	/**スタート画面のたいまつの光の位置（左手から、この高さだけ上。炎のあたり）*/
 	static constexpr float START_TORCH_LIGHT_HEIGHT = 30.0f;//TODO(仕様未定)
+
+	/**ダッシュ回避の時間と速さ（0.3 秒で 225 進む）*/
+	static constexpr float DASH_TIME = 0.3f;//TODO(仕様未定)
+	static constexpr float DASH_SPEED = 750.0f;//TODO(仕様未定)
+
+	/**ダッシュ回避のクールダウン（X を押した瞬間から数える）*/
+	static constexpr float DASH_COOL_DOWN_TIME = 1.0f;//TODO(仕様未定)
 }
 
 Player::Player() {
@@ -51,6 +58,8 @@ Player::Player() {
 	animationClips[enAnimationClip_Die].SetLoopFlag(false);
 	animationClips[enAnimationClip_MoveAttack].Load("Assets/animData/wizard_walk_attack.tka");
 	animationClips[enAnimationClip_MoveAttack].SetLoopFlag(true);
+	animationClips[enAnimationClip_Dash].Load("Assets/animData/wizard_dash.tka");
+	animationClips[enAnimationClip_Dash].SetLoopFlag(false);
 
 	//ユニティちゃんのモデルを読み込む。
 	m_modelRender.Init("Assets/modelData/wizard.tkm", animationClips, enAnimationClip_Num, enModelUpAxisZ);
@@ -144,8 +153,17 @@ void Player::UpdateAction() {
 		return;
 	}
 
-	if (m_magicInfluence.IsFrozen()) 
+	/**ダッシュのクールダウンは、凍っている間も進める*/
+	if (m_dashCoolDownTimer > 0.0f)
 	{
+		m_dashCoolDownTimer -= g_gameTime->GetFrameDeltaTime();
+	}
+
+	if (m_magicInfluence.IsFrozen())
+	{
+		/**ダッシュの途中で凍ったら、そこでやめる*/
+		m_dashTimer = 0.0f;
+
 		m_modelRender.SetAnimationSpeed(0.0f);
 		CheckHitMagic("enemyMagic");
 		return;
@@ -157,19 +175,23 @@ void Player::UpdateAction() {
 	
 	m_isMagicListOpen = m_magicManager->IsMagicListOpen();
 
-	//移動処理。
-	Move();
+	/**ダッシュ回避。魔法の一覧を開いている間もできる*/
+	Dash();
 
-	//回転処理。
-	Rotation();
+	/**ダッシュ中は、普段の移動と回転をしない*/
+	if (m_dashTimer <= 0.0f)
+	{
+		//移動処理。
+		Move();
+
+		//回転処理。
+		Rotation();
+	}
 
 	isTorch();
 
-	//ローリング回避用のコード
-	//Rolling();
-
-
-	if (m_isMagicListOpen == false) 
+	/**ダッシュ中は魔法を撃てない*/
+	if (m_isMagicListOpen == false && m_dashTimer <= 0.0f)
 	{
 		//魔法を打つために使用
 		ShotMagic();
@@ -230,6 +252,12 @@ void Player::Move()
 
 void Player::ManageState()
 {
+	/**ダッシュ中は、ステート4（ダッシュ回避）のまま*/
+	if (m_dashTimer > 0.0f)
+	{
+		playerState = 4;
+		return;
+	}
 
 	//魔法を撃つステートになっているか？
 	//Returnで切り返しても問題ない
@@ -250,11 +278,6 @@ void Player::ManageState()
 		if (m_isRun)
 		{
 			playerState = 3;
-		}
-
-		if (g_pad[0]->IsPress(enButtonX)) 
-		{
-			playerState = 4;
 		}
 	}
 	//xとzの移動速度が無かったら(スティックの入力が無かったら)。
@@ -294,26 +317,53 @@ void Player::PlayAnimation()
 	case 3:
 		m_modelRender.PlayAnimation(enAnimationClip_Run);
 		break;
+		/**プレイヤーステートが4(ダッシュ回避)だったら*/
+	case 4:
+		m_modelRender.PlayAnimation(enAnimationClip_Dash);
+		break;
 	}
 }
 
-//回転回避をさせる
-void Player::Rolling() 
+/**ダッシュ回避をさせる*/
+void Player::Dash()
 {
-	if (g_pad[0]->IsTrigger(enButtonX)) {
+	/**残り時間を先に減らす。0 になったフレームは、普段の移動（Move）にまかせる*/
+	if (m_dashTimer > 0.0f)
+	{
+		m_dashTimer -= g_gameTime->GetFrameDeltaTime();
+	}
 
-		//カメラからのベクトルを取り最終的に1にしてスティックの方向を探っている
-		Vector3 dir= GetCameraDirection(g_pad[0]->GetLStickXF(), g_pad[0]->GetLStickYF());
+	/**ダッシュしていない・クールダウンが終わっている・撃っていないときに X を押したら、ダッシュを始める*/
+	if (m_dashTimer <= 0.0f && m_dashCoolDownTimer <= 0.0f && m_attackStateTimer <= 0.0f && g_pad[0]->IsTrigger(enButtonX))
+	{
+		/**カメラからのベクトルを取り、スティックの方向を探っている*/
+		Vector3 dir = GetCameraDirection(g_pad[0]->GetLStickXF(), g_pad[0]->GetLStickYF());
 
-		//ここで実際の移動の処理を行っている
-		//移動のベクトルが伸びたらそれを感知してPositionを動かしている
-		if (dir.Length() > 0.001f) {
+		/**スティックを倒していないときは、何も起きない*/
+		if (dir.Length() > 0.001f)
+		{
 			dir.Normalize();
-			m_position += dir*30.0f;
-			m_characterController.SetPosition(m_position);
-			m_modelRender.SetPosition(m_position);
+			m_dashDirection = dir;
+
+			m_dashTimer = DASH_TIME;
+			m_dashCoolDownTimer = DASH_COOL_DOWN_TIME;
+
+			/**体をダッシュする向きへ向ける。ダッシュの途中では向きを変えない*/
+			m_rotation.SetRotationYFromDirectionXZ(m_dashDirection);
+			m_modelRender.SetRotation(m_rotation);
 		}
 	}
+
+	if (m_dashTimer <= 0.0f)
+	{
+		return;
+	}
+
+	/**決めた向きへ進む。キャラコンを通すので、壁で止まる*/
+	m_moveSpeed.x = m_dashDirection.x * DASH_SPEED;
+	m_moveSpeed.z = m_dashDirection.z * DASH_SPEED;
+
+	MoveAction();
 }
 
 

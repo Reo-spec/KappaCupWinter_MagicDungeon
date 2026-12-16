@@ -47,8 +47,8 @@ private:
 	void ManageState();
 	//アニメーションの再生。
 	void PlayAnimation();
-	//回転回避の処理
-	void Rolling();
+	/**ダッシュ回避の処理（X で始めて、決めた時間だけ前へ進む）*/
+	void Dash();
 	//魔法発射の処理関数
 	void ShotMagic();
 
@@ -57,11 +57,20 @@ private:
 	//魔法発射の向きの計算用の関数
 	Vector3 CalcMagicDirection();
 
-	//移動用の向き参照(回転回避にも使用)
+	//移動用の向き参照(ダッシュ回避にも使用)
 	Vector3 GetCameraDirection(float stickX, float stickY);
 
 	/**撃つステートを続ける残り時間*/
 	float m_attackStateTimer = 0.0f;
+
+	/**ダッシュの残り時間（0 より大きい間はダッシュ中）*/
+	float m_dashTimer = 0.0f;
+
+	/**次にダッシュできるまでの残り時間*/
+	float m_dashCoolDownTimer = 0.0f;
+
+	/**ダッシュする向き（始めたときのスティックの向き）*/
+	Vector3 m_dashDirection;
 
 	enum EnAnimationClip {		//アニメーション。
 		enAnimationClip_Idle,
@@ -71,6 +80,7 @@ private:
 		enAnimationClip_Damage,
 		enAnimationClip_Die,
 		enAnimationClip_MoveAttack,
+		enAnimationClip_Dash,
 		enAnimationClip_Num,
 	};
 	AnimationClip animationClips[enAnimationClip_Num];		//アニメーションクリップ。
