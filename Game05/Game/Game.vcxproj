@@ -237,6 +237,7 @@
     <ClCompile Include="ItemLogUI.cpp" />
     <ClCompile Include="RewardGlowUI.cpp" />
     <ClCompile Include="KillReward.cpp" />
+    <ClCompile Include="FireHitLight.cpp" />
     <ClCompile Include="FloorTorch.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameCamera.cpp" />
@@ -283,6 +284,7 @@
     <ClInclude Include="ItemLogUI.h" />
     <ClInclude Include="RewardGlowUI.h" />
     <ClInclude Include="KillReward.h" />
+    <ClInclude Include="FireHitLight.h" />
     <ClInclude Include="FloorTorch.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameCamera.h" />

@@ -84,6 +84,9 @@ private:
 	/**魔法のエフェクト*/
 	EffectEmitter* m_effect = nullptr;
 
+	/**炎の魔法がまわりを照らす光（炎のときだけ作る）*/
+	SPointLight* m_pointLight = nullptr;
+
 	Vector3 m_position;
 	Vector3 m_direction;      //進む方向
 

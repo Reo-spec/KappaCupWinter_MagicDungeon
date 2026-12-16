@@ -107,6 +107,7 @@
     <ClCompile Include="Torch.cpp">
       <Filter>Character</Filter>
     </ClCompile>
+    <ClCompile Include="FireHitLight.cpp" />
     <ClCompile Include="FloorTorch.cpp" />
     <ClCompile Include="PressAUI.cpp">
       <Filter>UI</Filter>
@@ -215,6 +216,7 @@
     <ClInclude Include="Torch.h">
       <Filter>Character</Filter>
     </ClInclude>
+    <ClInclude Include="FireHitLight.h" />
     <ClInclude Include="FloorTorch.h" />
     <ClInclude Include="PressAUI.h">
       <Filter>UI</Filter>
