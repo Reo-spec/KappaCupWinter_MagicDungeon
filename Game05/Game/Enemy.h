@@ -56,8 +56,8 @@ public:
 
 	void SetMap(const Map* map) { m_map = map; }
 
-	/**場面を教えてもらう（Map から）*/
-	void SetScene(const EnScene scene) { m_scene = scene; }
+	/**場面を教えてもらう（Map から）。ポーズ中は止める*/
+	void SetScene(const EnScene scene);
 
 	/**遊んだ記録を教えてもらう（Map から。死んだら倒した数を足す）*/
 	void SetPlayRecord(PlayRecord* playRecord) { m_playRecord = playRecord; }

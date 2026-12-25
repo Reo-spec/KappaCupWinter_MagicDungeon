@@ -23,6 +23,9 @@ public:
 	/**選ぶ所を動かしたときの音を鳴らすため*/
 	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
 
+	/**メニューを開いているか（Game から）。開いている間は、選ぶ所を動かさず、絵も出さない*/
+	void SetMenuOpen(const bool isMenuOpen) { m_isMenuOpen = isMenuOpen; }
+
 private:
 
 	/**選べるもの*/
@@ -48,6 +51,9 @@ private:
 
 	/**左スティックを倒したままか（倒すたびに 1 つだけ動かすため）*/
 	bool m_isStickTilt = false;
+
+	/**メニューを開いているか*/
+	bool m_isMenuOpen = false;
 
 	SoundManager* m_soundManager = nullptr;
 };

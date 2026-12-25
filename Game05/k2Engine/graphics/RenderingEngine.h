@@ -193,6 +193,11 @@ namespace nsK2Engine {
         {
             return m_mainRTSnapshots[(int)EnMainRTSnapshot::enDrawnOpacity].GetRenderTargetTexture();
         }
+        // [MagicDungeon] Main render target texture (used by BrightnessFilter, 2026-12-16)
+        Texture& GetMainRenderTargetTexture()
+        {
+            return m_mainRenderTarget.GetRenderTargetTexture();
+        }
         /// <summary>
         /// シーンの平均輝度テクスチャを取得。
         /// </summary>

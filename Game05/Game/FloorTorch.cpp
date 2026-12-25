@@ -7,7 +7,7 @@ namespace
 	/** たいまつの色 */
 	static const Vector3 POINT_LIGHT_COLOR = Vector3(1.8f, 0.5f, 0.0f);
 	/** たいまつの範囲 */
-	static constexpr float POINT_LIGHT_RANGE = 1000.0f;
+	static constexpr float POINT_LIGHT_RANGE = 500.0f;
 	/** たいまつの影響度(1なら線形補完的に影響度が変わる) */
 	static constexpr float POINT_LIGHT_AFFECT_POW_PARAMETER = 0.7;
 

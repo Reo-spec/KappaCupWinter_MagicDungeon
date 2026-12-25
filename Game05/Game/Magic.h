@@ -149,6 +149,9 @@ public:
 	/**当たったときの音を鳴らすため（撃った人が渡す）*/
 	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
 
+	/**ポーズ中か（Game から）。ポーズ中は進まず、消えるまでの時間も数えない*/
+	void SetPause(const bool isPause) { m_isPause = isPause; }
+
 private:
 	void Move();
 
@@ -162,6 +165,9 @@ private:
 	const Map* m_map = nullptr;
 
 	SoundManager* m_soundManager = nullptr;
+
+	/**ポーズ中か*/
+	bool m_isPause = false;
 
 public:
 	AttackMagicStatus* As() { return static_cast<AttackMagicStatus*>(m_status); }

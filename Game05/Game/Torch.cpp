@@ -266,3 +266,17 @@ void Torch::Draw(RenderContext& rc)
 	m_handModel.Draw(rc);
 }
 
+void Torch::PauseSound()
+{
+	if (m_burnSound != nullptr) {
+		m_burnSound->Pause();
+	}
+}
+
+void Torch::ResumeSound()
+{
+	if (m_burnSound != nullptr) {
+		m_burnSound->Play(true);
+	}
+}
+

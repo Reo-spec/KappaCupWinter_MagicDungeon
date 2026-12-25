@@ -59,6 +59,10 @@ bool AttackMagic::Start()
 
 void AttackMagic::Update()
 {
+	if (m_isPause) {
+		return;
+	}
+
 	// TODO: ここで移動処理などを書く
 	Move();
 

@@ -5,9 +5,9 @@
 namespace
 {
 	/**ランクの表（GameSpec のクリア画面）。タイムは秒。「以内」なので、ちょうどの時間も入る*/
-	static constexpr float RANK_S_TIME = 180.0f;
-	static constexpr float RANK_A_TIME = 300.0f;
-	static constexpr float RANK_B_TIME = 420.0f;
+	static constexpr float RANK_S_TIME = 300.0f;
+	static constexpr float RANK_A_TIME = 420.0f;
+	static constexpr float RANK_B_TIME = 600.0f;
 
 	static constexpr int RANK_S_DEFEAT_COUNT = 25;
 	static constexpr int RANK_A_DEFEAT_COUNT = 20;

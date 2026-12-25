@@ -54,5 +54,9 @@ public:
 	void UpdateHand(Bone* handBone, bool isRun);
 
 	void Draw(RenderContext& rc);
+
+	/**ポーズ中は燃える音を止め、閉じたら続きから鳴らす*/
+	void PauseSound();
+	void ResumeSound();
 };
 

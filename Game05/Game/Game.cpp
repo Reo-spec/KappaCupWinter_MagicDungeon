@@ -9,6 +9,9 @@
 #include "DebugLoadTimePanel.h"
 #include "StartScreenUI.h"
 #include "ResultUI.h"
+#include "PauseUI.h"
+#include "MenuUI.h"
+#include "FireHitLight.h"
 
 namespace
 {
@@ -34,6 +37,12 @@ bool Game::Start()
 
 	/**音のファイルを読み込む（MagicManager のエフェクトと同じく Start で読む）*/
 	m_soundManager.ResistSounds();
+
+	/**画面の明るさを変える係。3D の画面の絵を使うので、レンダリングエンジンができてから準備する*/
+	m_brightnessFilter.Init();
+
+	/**BGM を鳴らす前に、メニューの音量を伝えておく*/
+	ApplyGameSetting();
 
 	/**スタート画面からダンジョンまで、同じ曲を続けて鳴らす*/
 	m_soundManager.PlayDungeonBGM();
@@ -139,6 +148,16 @@ void Game::Update()
 	/**BGM の音量を入れかえる（クリア画面の曲に変えるときも、ここで進める）*/
 	m_soundManager.UpdateBGM();
 
+	/**メニューで変えた音量と明るさが、すぐ変わるように毎フレーム伝える*/
+	ApplyGameSetting();
+
+	/**メニューを開いている間は、メニューのことだけする（スタート画面・ポーズ画面の入力は止めてある）*/
+	if (m_menuUI != nullptr)
+	{
+		UpdateMenu();
+		return;
+	}
+
 	if (m_scene == EnScene::Clear)
 	{
 		/**クリア画面で全部出たあと A が押されたら、もう一度ロードする*/
@@ -149,13 +168,26 @@ void Game::Update()
 		return;
 	}
 
+	if (m_scene == EnScene::Pause)
+	{
+		UpdatePause();
+		return;
+	}
+
 	if (m_scene == EnScene::Start)
 	{
-		/**「ゲームスタート」を選んで A を押したら、カメラを引く。「メニュー」は今は何もしない*/
-		if (g_pad[0]->IsTrigger(enButtonA) && m_startScreenUI->IsSelectGameStart())
+		/**「ゲームスタート」で A を押したらカメラを引き、「メニュー」で A を押したらメニューを開く*/
+		if (g_pad[0]->IsTrigger(enButtonA))
 		{
 			m_soundManager.PlaySE(EnSound::MenuPressA);
-			ChangeScene(EnScene::CameraChange);
+			if (m_startScreenUI->IsSelectGameStart())
+			{
+				ChangeScene(EnScene::CameraChange);
+			}
+			else
+			{
+				OpenMenu();
+			}
 		}
 		return;
 	}
@@ -176,6 +208,13 @@ void Game::Update()
 		return;
 	}
 
+	/**セレクトボタンでポーズにする（ポーズ画面を開けるのは、ゲームの場面の間だけ）*/
+	if (g_pad[0]->IsTrigger(enButtonSelect))
+	{
+		ChangeScene(EnScene::Pause);
+		return;
+	}
+
 	m_magicManager.CoolDownLimit();
 
 	/**敵に追いかけられていたら、BGM を速い曲にする*/
@@ -184,7 +223,7 @@ void Game::Update()
 	/**倒した数が 5 体ふえていたら、ごほうびを出す*/
 	m_killReward.Update();
 
-	/**タイムを進める（ゲームの場面の間だけ。ポーズ画面ができたら、ポーズ中は進めない）*/
+	/**タイムを進める（ゲームの場面の間だけ。ポーズ中はここまで来ないので進まない）*/
 	m_playRecord.AddPlayTime(g_gameTime->GetFrameDeltaTime());
 
 	/**プレイヤーがゴールのマスに入ったら、クリア画面にする*/
@@ -217,13 +256,134 @@ void Game::ReloadGame()
 	nextGame->SetPrevResultUI(m_resultUI);
 	m_resultUI = nullptr;
 
+	/**メニューの設定は、ゲームを閉じるまで残す*/
+	nextGame->SetGameSetting(m_gameSetting);
+
 	DeleteGO(this);
+}
+
+void Game::BackToTitle()
+{
+	/**炎が当たったあとの光は止めたままだと消えなくなるので、動かしてから Game を作り直す*/
+	PauseMagics(false);
+
+	/**もう一度スタート画面から。遊んだ記録は新しい Game が 0 から数える*/
+	g_loadTimePanel.Begin("Game load (all)");
+	Game* nextGame = NewGO<Game>(0, "game");
+
+	/**メニューの設定は、ゲームを閉じるまで残す*/
+	nextGame->SetGameSetting(m_gameSetting);
+
+	DeleteGO(this);
+}
+
+void Game::UpdatePause()
+{
+	/**もう一度セレクトボタンを押したら、閉じてゲームにもどる*/
+	if (g_pad[0]->IsTrigger(enButtonSelect))
+	{
+		ChangeScene(EnScene::Play);
+		return;
+	}
+
+	/**A で、選んでいるものを決める*/
+	if (g_pad[0]->IsTrigger(enButtonA))
+	{
+		m_soundManager.PlaySE(EnSound::MenuPressA);
+		if (m_pauseUI->IsSelectMenu())
+		{
+			OpenMenu();
+		}
+		else
+		{
+			BackToTitle();
+		}
+	}
+}
+
+void Game::OpenMenu()
+{
+	m_menuUI = NewGO<MenuUI>(0, "menuUI");
+	m_menuUI->SetGameSetting(&m_gameSetting);
+
+	/**開いた画面の入力を止める（スタート画面ならたいまつと魔法も）*/
+	if (m_startScreenUI != nullptr)
+	{
+		m_startScreenUI->SetMenuOpen(true);
+	}
+	if (m_pauseUI != nullptr)
+	{
+		m_pauseUI->SetMenuOpen(true);
+	}
+	m_player->SetMenuOpen(true);
+}
+
+void Game::UpdateMenu()
+{
+	if (m_menuUI->IsClose() == false)
+	{
+		return;
+	}
+
+	DeleteGO(m_menuUI);
+	m_menuUI = nullptr;
+
+	/**開いた画面にもどる*/
+	if (m_startScreenUI != nullptr)
+	{
+		m_startScreenUI->SetMenuOpen(false);
+	}
+	if (m_pauseUI != nullptr)
+	{
+		m_pauseUI->SetMenuOpen(false);
+	}
+	m_player->SetMenuOpen(false);
+}
+
+void Game::PauseMagics(const bool isPause)
+{
+	const std::vector<AttackMagic*>& playerMagics = FindGOs<AttackMagic>("magic");
+	for (int i = 0; i < playerMagics.size(); i++)
+	{
+		playerMagics[i]->SetPause(isPause);
+	}
+
+	const std::vector<AttackMagic*>& enemyMagics = FindGOs<AttackMagic>("enemyMagic");
+	for (int i = 0; i < enemyMagics.size(); i++)
+	{
+		enemyMagics[i]->SetPause(isPause);
+	}
+
+	/**光は描くものがないので、Deactivate で止めても見え方は変わらない*/
+	const std::vector<FireHitLight*>& hitLights = FindGOs<FireHitLight>("fireHitLight");
+	for (int i = 0; i < hitLights.size(); i++)
+	{
+		if (isPause)
+		{
+			hitLights[i]->Deactivate();
+		}
+		else
+		{
+			hitLights[i]->Activate();
+		}
+	}
+}
+
+void Game::ApplyGameSetting()
+{
+	/**音量は 0 〜 10 を 0 〜 1 にする（10 で今までの大きさ）*/
+	const float bgmVolume = static_cast<float>(m_gameSetting.GetValue(EnSettingItem::Bgm)) / GameSetting::MAX_VALUE;//TODO(仕様未定)
+	const float seVolume = static_cast<float>(m_gameSetting.GetValue(EnSettingItem::Se)) / GameSetting::MAX_VALUE;//TODO(仕様未定)
+	m_soundManager.SetBGMVolume(bgmVolume);
+	m_soundManager.SetSEVolume(seVolume);
+
+	m_brightnessFilter.SetBrightness(m_gameSetting.GetValue(EnSettingItem::Brightness));
 }
 
 void Game::Render(RenderContext&rc)
 {
-
-
+	/**Game はどの UI より先に作っているので、UI より先に描かれる。だから明るさは 3D の画面だけ変わる*/
+	m_brightnessFilter.Draw(rc);
 }
 
 void Game::ChangeScene(const EnScene scene)
@@ -234,6 +394,23 @@ void Game::ChangeScene(const EnScene scene)
 	m_gameCamera->SetScene(scene);
 	m_map->SetScene(scene);
 	m_uiManager->SetScene(scene);
+
+	/**ポーズになったら、ポーズ画面の絵を出して、飛んでいる魔法を止める
+	あとから作るので、魔法の一覧などほかの UI より上に描かれる*/
+	if (scene == EnScene::Pause)
+	{
+		m_pauseUI = NewGO<PauseUI>(0, "pauseUI");
+		m_pauseUI->SetSoundManager(&m_soundManager);
+		PauseMagics(true);
+	}
+
+	/**ポーズを閉じたら、絵を消して、魔法を動かす*/
+	if (scene == EnScene::Play && m_pauseUI != nullptr)
+	{
+		DeleteGO(m_pauseUI);
+		m_pauseUI = nullptr;
+		PauseMagics(false);
+	}
 
 	/**ゲーム名などの絵は、カメラが引き始めたら消すだけ*/
 	if (scene == EnScene::CameraChange && m_startScreenUI != nullptr)
@@ -296,5 +473,15 @@ Game::~Game()
 	if (m_prevResultUI != nullptr)
 	{
 		DeleteGO(m_prevResultUI);
+	}
+
+	if (m_pauseUI != nullptr)
+	{
+		DeleteGO(m_pauseUI);
+	}
+
+	if (m_menuUI != nullptr)
+	{
+		DeleteGO(m_menuUI);
 	}
 }

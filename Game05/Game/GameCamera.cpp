@@ -74,8 +74,8 @@ void GameCamera::Update()
 		return;
 	}
 
-	/**クリア画面の間は、ゴールに着いたときの向きのまま止める*/
-	if (m_scene == EnScene::Clear)
+	/**クリア画面とポーズ中は、今の向きのまま止める*/
+	if (m_scene == EnScene::Clear || m_scene == EnScene::Pause)
 	{
 		return;
 	}
@@ -101,7 +101,7 @@ void GameCamera::Update()
 	float y = g_pad[0]->GetRStickYF();
 	//Y軸周りの回転
 	Quaternion qRot;
-	qRot.SetRotationDeg(Vector3::AxisY, 3.0f * x);
+	qRot.SetRotationDeg(Vector3::AxisY, 2.5f * x);
 	qRot.Apply(m_toCameraPos);
 
 	/**左右の入力の向きを覚える*/
@@ -111,7 +111,7 @@ void GameCamera::Update()
 	Vector3 axisX;
 	axisX.Cross(Vector3::AxisY, m_toCameraPos);
 	axisX.Normalize();
-	qRot.SetRotationDeg(axisX, 3.0f * y);
+	qRot.SetRotationDeg(axisX, 2.5f * y);
 	qRot.Apply(m_toCameraPos);
 	//カメラの回転の上限をチェックする。
 	//注視点から視点までのベクトルを正規化する。

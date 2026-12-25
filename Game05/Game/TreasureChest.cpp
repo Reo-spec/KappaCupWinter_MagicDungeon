@@ -12,7 +12,7 @@ namespace
 	//宝箱とプレイヤーの距離
 	static constexpr float OPEN_DISTANCE = 100.0f;//TODO仕様未定
 
-	static constexpr int TORCH_COUNT = 20;//TODO(仕様未定)
+	static constexpr int TORCH_COUNT = 10;//TODO(仕様未定)
 
 	/**PRESS (A) を出す高さ（宝箱の床からの高さ。宝箱の高さは 76 くらい）*/
 	static constexpr float PRESSA_HEIGHT = 110.0f;//TODO(仕様未定)
@@ -128,7 +128,7 @@ void TreasureChest::Update()
 				return;
 			}
 			
-			m_magicManager->AddTorch(20);
+			m_magicManager->AddTorch(TORCH_COUNT);
 			K2_LOG("たいまつの宝箱を開けた\n");
 
 			if (m_itemLogUI != nullptr)

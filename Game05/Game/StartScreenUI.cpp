@@ -63,6 +63,10 @@ bool StartScreenUI::Start()
 
 void StartScreenUI::Update()
 {
+	if (m_isMenuOpen)
+	{
+		return;
+	}
 	UpdateSelect();
 }
 
@@ -87,6 +91,7 @@ void StartScreenUI::UpdateSelect()
 	EnStartSelect prevSelect = m_select;
 
 	/**上に倒したら「ゲームスタート」、下に倒したら「メニュー」*/
+	/**シーンを切り換えるだけで良くなっている　R*/
 	if (stickY > 0.0f)
 	{
 		m_select = EnStartSelect::GameStart;
@@ -125,6 +130,11 @@ void StartScreenUI::UpdateCursor()
 
 void StartScreenUI::Render(RenderContext& rc)
 {
+	/**メニューを開いている間は、メニューの板と重ならないよう出さない*/
+	if (m_isMenuOpen)
+	{
+		return;
+	}
 	m_titleSprite.Draw(rc);
 	m_gameStartSprite.Draw(rc);
 	m_menuSprite.Draw(rc);

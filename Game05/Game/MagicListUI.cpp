@@ -37,8 +37,12 @@ bool MagicListUI::Start()
 	return true;
 }
 
-void MagicListUI::Update() 
+void MagicListUI::Update()
 {
+	if (m_isPause)
+	{
+		return;
+	}
 
 	if (g_pad[0]->IsTrigger(enButtonY)) 
 	{

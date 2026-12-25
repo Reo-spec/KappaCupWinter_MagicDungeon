@@ -46,6 +46,8 @@ namespace
 
 	/**ダッシュ回避のクールダウン（X を押した瞬間から数える）*/
 	static constexpr float DASH_COOL_DOWN_TIME = 1.0f;//TODO(仕様未定)
+
+	static constexpr int PLAYER_FIRST_MAX_HP = 500;
 }
 
 Player::Player() {
@@ -84,6 +86,26 @@ Player::Player() {
 	m_baseStatus.hp = m_baseStatus.maxHp;
 	/**凍る時間を、魔法の効果の係に教えている*/
 	m_magicInfluence.SetBaseFrozenTime(PLAYER_BASE_FROZEN_TIME);
+
+	/**状態リストを初期化している*/
+	for (int i = 0;i < static_cast<int>(EnPlayerState::Max);i++) 
+	{
+		m_stateList[i] = nullptr;
+	}
+
+	/**リストに中身を持たせる*/
+	m_stateList[static_cast<int>(EnPlayerState::Idle)] = new IdleState();
+	m_stateList[static_cast<int>(EnPlayerState::Walk)] = new WalkState();
+	m_stateList[static_cast<int>(EnPlayerState::Attack)] = new AttackState();
+	m_stateList[static_cast<int>(EnPlayerState::Dash)] = new DashState();
+	m_stateList[static_cast<int>(EnPlayerState::Dodge)] = new DodgeState();
+
+	IState*firstState=m_stateList[static_cast<int>(EnPlayerState::Idle)];
+	if(firstState!=nullptr)
+	{
+		firstState->Enter(this);
+	}
+
 }
 
 Player::~Player()
@@ -94,26 +116,36 @@ Player::~Player()
 		DeleteGO(m_footstepSound);
 		m_footstepSound = nullptr;
 	}
+
+	/**リストの中身を削除する*/
+	for(int i=0;i<static_cast<int>(EnPlayerState::Max);i++)
+	{
+		if (m_stateList[i] != nullptr)
+		{
+			delete m_stateList[i];
+			m_stateList[i] = nullptr;
+		}
+	}
 }
 
 void Player::UpdateFootstepSound()
 {
 	/**ゲームの場面で、凍っていないときだけ、歩き（1）と走り（3）の足音を鳴らす*/
-	int nextState = 0;
+	EnPlayerState nextState = EnPlayerState::Idle;
 	if (m_scene == EnScene::Play && m_magicInfluence.IsFrozen() == false)
 	{
-		if (playerState == 1 || playerState == 3)
+		if (m_playerState == EnPlayerState::Walk || m_playerState == EnPlayerState::Dash)
 		{
-			nextState = playerState;
+			nextState = m_playerState;
 		}
 	}
 
 	/**ステートが変わっていなければ、今の足音のまま*/
-	if (nextState == m_footstepState)
+	if (static_cast<int>(nextState) == m_footstepState)
 	{
 		return;
 	}
-	m_footstepState = nextState;
+	m_footstepState = static_cast<int>(nextState);
 
 	if (m_footstepSound != nullptr)
 	{
@@ -121,11 +153,11 @@ void Player::UpdateFootstepSound()
 		m_footstepSound = nullptr;
 	}
 
-	if (nextState == 1)
+	if (nextState == EnPlayerState::Walk)
 	{
 		m_footstepSound = m_soundManager->PlayLoopSE(EnSound::Walk);
 	}
-	if (nextState == 3)
+	if (nextState == EnPlayerState::Dash)
 	{
 		m_footstepSound = m_soundManager->PlayLoopSE(EnSound::Run);
 	}
@@ -194,7 +226,7 @@ void Player::UpdateAfterModel()
 	if (m_torch != nullptr) {
 		/**走り（ステート 3）のときは、手首の回りを和らげる*/
 		bool isRun = false;
-		if (playerState == 3) {
+		if (m_playerState == EnPlayerState::Dash) {
 			isRun = true;
 		}
 		m_torch->UpdateHand(m_modelRender.GetBone(m_handBoneId), isRun);
@@ -202,6 +234,47 @@ void Player::UpdateAfterModel()
 }
 
 void Player::UpdateAction() {
+
+	// シーンの更新
+	{
+		if (m_requestScene != EnScene::Invalid)
+		{
+			// 切り換え
+			m_scene = m_requestScene;
+			m_requestScene = EnScene::Invalid;
+
+			/**スタート画面で付けたたいまつは、カメラが引き始めたら消す*/
+			if (m_scene == EnScene::CameraChange)
+			{
+				m_torch = nullptr;
+			}
+
+			/**ポーズ中は止める。くり返しの音（足音・たいまつの燃える音）も止め、閉じたら続きから鳴らす*/
+			SetPause(m_scene == EnScene::Pause);
+			if (m_scene == EnScene::Pause)
+			{
+				if (m_footstepSound != nullptr)
+				{
+					m_footstepSound->Pause();
+				}
+				if (m_torch != nullptr)
+				{
+					m_torch->PauseSound();
+				}
+			}
+			if (m_scene == EnScene::Play)
+			{
+				if (m_footstepSound != nullptr)
+				{
+					m_footstepSound->Play(true);
+				}
+				if (m_torch != nullptr)
+				{
+					m_torch->ResumeSound();
+				}
+			}
+		}
+	}
 
 	/**足音と HP の音は、場面の切り上げより先に見る（クリア画面などで足音が鳴り続けないように）*/
 	UpdateFootstepSound();
@@ -255,7 +328,8 @@ void Player::UpdateAction() {
 		Rotation();
 	}
 
-	isTorch();
+	// たいまつの更新
+	UpdateTorch();
 
 	/**ダッシュ中は魔法を撃てない*/
 	if (m_isMagicListOpen == false && m_dashTimer <= 0.0f)
@@ -292,7 +366,7 @@ void Player::Move()
 		m_isRun = false;
 	}
 
-	if (playerState == 2)
+	if (m_playerState == EnPlayerState::Attack)
 	{
 		moveSpeed = PLAYER_ATTACK_MOVE_SPEED;
 	}
@@ -322,56 +396,99 @@ void Player::ManageState()
 	/**ダッシュ中は、ステート4（ダッシュ回避）のまま*/
 	if (m_dashTimer > 0.0f)
 	{
-		playerState = 4;
+		ChangeState(EnPlayerState::Dodge);
 		return;
 	}
 
-	//魔法を撃つステートになっているか？
-	//Returnで切り返しても問題ない
-	//理由としてはちゃんと順番を守ってコードを書けば問題ないから
-	if (playerState == 2 && m_attackStateTimer > 0.0f)
+	/**今の状態のクラスにいくのかを決めている*/
+	IState*currentState=m_stateList[static_cast<int>(m_playerState)];
+
+	if(currentState!=nullptr)
+	{
+		currentState->Update(this);
+	}
+
+	////xかzの移動速度があったら(スティックの入力があったら)。
+	//if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f)
+	//{
+	//	//ステートを1(歩き)にする。
+	//	m_playerState = EnPlayerState::Walk;
+
+	//	//ダッシュをする(ステート3)
+	//	if (m_isRun)
+	//	{
+	//		m_playerState = EnPlayerState::Dash;
+	//	}
+	//}
+	////xとzの移動速度が無かったら(スティックの入力が無かったら)。
+	//else
+	//{
+	//	//ステートを0(待機)にする。
+	//	m_playerState = EnPlayerState::Idle;
+	//}
+
+}
+
+void Player::ChangeState(const EnPlayerState newState) 
+{
+	if(m_playerState==newState)
+	{
+		return;
+	}
+
+	IState*currentState=m_stateList[static_cast<int>(m_playerState)];
+
+	if (currentState != nullptr) 
+	{
+		currentState->Exit(this);
+	}
+	
+	K2_LOG("状態が変わった:%d -> %d\n", static_cast<int>(m_playerState), static_cast<int>(newState));
+
+	m_playerState = newState;
+
+	/**ここでこれを置く理由はnext Stateを記憶するため*/
+	IState*nextState=m_stateList[static_cast<int>(m_playerState)];
+	if (nextState != nullptr) 
+	{
+		nextState->Enter(this);
+	}
+}
+
+void Player::UpdateAttackTimer()
+{
+	if (m_attackStateTimer > 0.0f)
 	{
 		m_attackStateTimer -= g_gameTime->GetFrameDeltaTime();
-		return;
 	}
+}
 
-	//xかzの移動速度があったら(スティックの入力があったら)。
-	if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f)
-	{
-		//ステートを1(歩き)にする。
-		playerState = 1;
+bool Player::IsFinishedAttack() const
+{
+	return m_attackStateTimer <= 0.0f;
+}
 
-		//ダッシュをする(ステート3)
-		if (m_isRun)
-		{
-			playerState = 3;
-		}
-	}
-	//xとzの移動速度が無かったら(スティックの入力が無かったら)。
-	else
-	{
-		//ステートを0(待機)にする。
-		playerState = 0;
-	}
-
+bool Player::IsFinishedDash() const
+{
+	return m_dashTimer <= 0.0f;
 }
 
 void Player::PlayAnimation()
 {
 	//switch文。
-	switch (playerState) {
+	switch (m_playerState) {
 		//プレイヤーステートが0(待機)だったら。
-	case 0:
+	case EnPlayerState::Idle:
 		//待機アニメーションを再生する。
 		m_modelRender.PlayAnimation(enAnimationClip_Idle);
 		break;
 		//プレイヤーステートが1(歩き)だったら。
-	case 1:
+	case EnPlayerState::Walk:
 		//歩きアニメーションを再生する。
 		m_modelRender.PlayAnimation(enAnimationClip_Walk);
 		break;
 		//プレイヤーステートが2(魔法を打つ)だったら。
-	case 2:
+	case EnPlayerState::Attack:
 		if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f)
 		{
 			m_modelRender.PlayAnimation(enAnimationClip_MoveAttack);
@@ -381,11 +498,11 @@ void Player::PlayAnimation()
 			m_modelRender.PlayAnimation(enAnimationClip_Attack);
 		}
 		break;
-	case 3:
+	case EnPlayerState::Dash:
 		m_modelRender.PlayAnimation(enAnimationClip_Run);
 		break;
 		/**プレイヤーステートが4(ダッシュ回避)だったら*/
-	case 4:
+	case EnPlayerState::Dodge:
 		m_modelRender.PlayAnimation(enAnimationClip_Dash);
 		break;
 	}
@@ -434,7 +551,7 @@ void Player::Dash()
 }
 
 
-void Player::isTorch() 
+void Player::UpdateTorch()
 {
 	// たいまつの処理
 	{
@@ -474,7 +591,7 @@ void Player::isTorch()
 	}
 }
 
-Vector3 Player::GetCameraDirection(float stickX,float stickY)
+Vector3 Player::GetCameraDirection(float stickX,float stickY) const
 {
 	Vector3 forward = g_camera3D->GetForward();
 	Vector3 right = g_camera3D->GetRight();
@@ -489,7 +606,7 @@ Vector3 Player::GetCameraDirection(float stickX,float stickY)
 void Player::Rotation() 
 {
 	//撃っている最中はカメラの向きを向く
-	if (playerState == 2)
+	if (m_playerState == EnPlayerState::Attack)
 	{
 		/**Rotationを新しく作って、ラープを使って滑らかにした*/
 		Quaternion targetRotation;
@@ -541,11 +658,27 @@ void Player::ShotMagic()
 		if (currentMagic == EnMagicType::Heal)
 		{
 			int healHP = static_cast<int>(m_baseStatus.maxHp * m_magicManager->GetHealStatus().healRate);
+
+			/**最大HPを回復させる
+			これを前に置くかあとに置くかで回復量が変わる*/
+			int MaxHPHeal = rand() % 100;
+			int MaxHPTenPer = PLAYER_FIRST_MAX_HP * 0.1f;
+
+			if (MaxHPHeal < 20) 
+			{
+				m_baseStatus.maxHp += MaxHPTenPer;
+			}
+
+			if (m_baseStatus.maxHp > PLAYER_FIRST_MAX_HP) 
+			{
+				m_baseStatus.maxHp = PLAYER_FIRST_MAX_HP;
+			}
+
 			Heal(healHP);
 			m_magicManager->UseMagic(currentMagic);
 			m_soundManager->PlayMagicSE(currentMagic, PLAYER_MAGIC_LEVEL, m_position);
 
-			playerState = 2;
+			ChangeState(EnPlayerState::Attack);
 			m_attackStateTimer = PLAYER_ATTACK_STATE_TIME;
 
 			EffectEmitter* effect = NewGO<EffectEmitter>(0, "effect");
@@ -574,12 +707,12 @@ void Player::ShotMagic()
 		magic->SetPositionAndDirection(magicPos, magicDir);
 		m_soundManager->PlayMagicSE(currentMagic, PLAYER_MAGIC_LEVEL, m_position);
 
-		playerState = 2;
+		ChangeState(EnPlayerState::Attack);
 		m_attackStateTimer = PLAYER_ATTACK_STATE_TIME;
 	}
 }
 
-Vector3 Player::CalcMagicDirection()
+Vector3 Player::CalcMagicDirection() const
 {
 	/**プレイヤーの向き：前（Z）の向きを、今の回転で回す*/
 	if (m_isShotToPlayerForward)
@@ -605,10 +738,10 @@ void Player::Die()
 
 	m_baseStatus.maxHp /= 2;
 
-	/**最大HPの下限はまだ未定とりあえず1*/
-	if (m_baseStatus.maxHp <= 0) {
+	/**最大HPの下限を最大HPの半分とした*/
+	if (m_baseStatus.maxHp <= 250) {
 
-		m_baseStatus.maxHp = 1;
+		m_baseStatus.maxHp = PLAYER_FIRST_MAX_HP/2;
 
 	}
 
@@ -627,16 +760,6 @@ void Player::Die()
 	m_magicInfluence.ClearInfluence();
 }
 
-void Player::SetScene(const EnScene scene)
-{
-	m_scene = scene;
-
-	/**スタート画面で付けたたいまつは、カメラが引き始めたら消す*/
-	if (scene == EnScene::CameraChange)
-	{
-		m_torch = nullptr;
-	}
-}
 
 bool Player::IsHandLit()const
 {
@@ -651,6 +774,16 @@ bool Player::IsHandLit()const
 	return false;
 }
 
+/**動いているかの状態を判断している*/
+bool Player::GetIsMove()const 
+{
+	if (fabsf(m_moveSpeed.x) >= 0.001f || fabsf(m_moveSpeed.z) >= 0.001f) 
+	{
+		return true;
+	}
+	return false;
+}
+
 void Player::UpdateStartScene()
 {
 	/**体は隠しているが、カメラが引いたときに見えるので、正面を向いて待つ*/
@@ -658,20 +791,24 @@ void Player::UpdateStartScene()
 	m_modelRender.SetRotation(m_rotation);
 	m_modelRender.PlayAnimation(enAnimationClip_Idle);
 
-	/**B でたいまつを付ける・消す。スタート画面では、残りの本数を見ない・減らさない*/
-	if (g_pad[0]->IsTrigger(enButtonB))
+	/**メニューを開いている間は、たいまつ（B）と炎の魔法（ZR）を止める。B はメニューを閉じるボタンなので*/
+	if (m_isMenuOpen == false)
 	{
-		if (m_torch == nullptr)
+		/**B でたいまつを付ける・消す。スタート画面では、残りの本数を見ない・減らさない*/
+		if (g_pad[0]->IsTrigger(enButtonB))
 		{
-			m_torch = std::make_unique<Torch>(m_soundManager);
+			if (m_torch == nullptr)
+			{
+				m_torch = std::make_unique<Torch>(m_soundManager);
+			}
+			else
+			{
+				m_torch = nullptr;
+			}
 		}
-		else
-		{
-			m_torch = nullptr;
-		}
-	}
 
-	ShotStartMagic();
+		ShotStartMagic();
+	}
 
 	if (m_handLightTimer > 0.0f)
 	{
@@ -723,3 +860,110 @@ void Player::ShotStartMagic()
 	m_handLightTimer = START_HAND_LIGHT_TIME;
 	m_startCoolDownTimer = status.m_maxCoolDown;
 }
+
+
+void IdleState::Enter(Player* player) 
+{
+
+}
+void IdleState::Update(Player* player) 
+{
+
+	if(player->GetIsMove())
+	{
+
+		if (player->GetIsRun()) {
+			player->ChangeState(EnPlayerState::Dash);
+		}
+		else {
+			player->ChangeState(EnPlayerState::Walk);
+		}
+	}
+
+}
+void IdleState::Exit(Player* player) 
+{
+
+}
+
+
+void WalkState::Enter(Player* player) 
+{
+
+}
+void WalkState::Update(Player* player) 
+{
+	if(player->GetIsMove() == false)
+	{
+		player->ChangeState(EnPlayerState::Idle);
+		return;
+	}
+	if(player->GetIsRun())
+	{
+		player->ChangeState(EnPlayerState::Dash);
+	}
+}
+void WalkState::Exit(Player* player) 
+{
+
+}
+
+
+void AttackState::Enter(Player* player) 
+{
+
+}
+void AttackState::Update(Player* player) 
+{
+	player->UpdateAttackTimer();
+
+	if(player->IsFinishedAttack())
+	{
+		player->ChangeState(EnPlayerState::Idle);
+	}
+}
+void AttackState::Exit(Player* player) 
+{
+
+}
+
+
+void DashState::Enter(Player* player) 
+{
+
+}
+void DashState::Update(Player* player) 
+{
+	if (player->GetIsMove() == false)
+	{
+		player->ChangeState(EnPlayerState::Idle);
+		return;
+	}
+
+	if (player->GetIsRun() == false)
+	{
+		player->ChangeState(EnPlayerState::Walk);
+	}
+}
+void DashState::Exit(Player* player) 
+{
+
+}
+
+
+void DodgeState::Enter(Player* player) 
+{
+
+}
+void DodgeState::Update(Player* player) 
+{
+	if(player->IsFinishedDash())
+	{
+		player->ChangeState(EnPlayerState::Idle);
+	}
+}
+void DodgeState::Exit(Player* player) 
+{
+
+}
+

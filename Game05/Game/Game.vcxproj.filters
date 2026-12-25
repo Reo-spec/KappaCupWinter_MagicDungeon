@@ -129,6 +129,14 @@
     </ClCompile>
     <ClCompile Include="KillReward.cpp" />
     <ClCompile Include="SoundManager.cpp" />
+    <ClCompile Include="GameSetting.cpp" />
+    <ClCompile Include="BrightnessFilter.cpp" />
+    <ClCompile Include="MenuUI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="PauseUI.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -242,5 +250,13 @@
     </ClInclude>
     <ClInclude Include="KillReward.h" />
     <ClInclude Include="SoundManager.h" />
+    <ClInclude Include="GameSetting.h" />
+    <ClInclude Include="BrightnessFilter.h" />
+    <ClInclude Include="MenuUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="PauseUI.h">
+      <Filter>UI</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

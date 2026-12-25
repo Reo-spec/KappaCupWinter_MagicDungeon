@@ -15,6 +15,9 @@
 #include "KillReward.h"
 /**本体を持たせるため前方宣言では足りない*/
 #include "SoundManager.h"
+/**本体を持たせるため前方宣言では足りない*/
+#include "GameSetting.h"
+#include "BrightnessFilter.h"
 
 class Player;
 class Map;
@@ -22,6 +25,8 @@ class GameCamera;
 class UIManager;
 class StartScreenUI;
 class ResultUI;
+class PauseUI;
+class MenuUI;
 
 class Game : public IGameObject
 {
@@ -35,6 +40,9 @@ public:
 	/**前の Game のクリア画面を受け取る（ロードが終わるまで出しておき、終わったら消す）*/
 	void SetPrevResultUI(ResultUI* resultUI) { m_prevResultUI = resultUI; }
 
+	/**前の Game のメニューの設定を受け取る（もう一度遊んでも、ゲームを閉じるまで残すため）*/
+	void SetGameSetting(const GameSetting& gameSetting) { m_gameSetting = gameSetting; }
+
 	/**ゴールに着いたときと同じように、クリア画面にする（デバッグGUIのボタンから呼ぶ）*/
 	void GoToClear();
 
@@ -42,6 +50,24 @@ private:
 
 	/**クリア画面で A が押されたら、新しい Game を作ってもう一度ロードする*/
 	void ReloadGame();
+
+	/**ポーズ画面の「タイトルに戻る」。新しい Game を作り、スタート画面からやり直す（記録は 0 から）*/
+	void BackToTitle();
+
+	/**ポーズ中の入力（セレクトで閉じる・A で選んだものを決める）*/
+	void UpdatePause();
+
+	/**メニューを開く（スタート画面とポーズ画面から）*/
+	void OpenMenu();
+
+	/**メニューで B が押されたら閉じて、開いた画面にもどる*/
+	void UpdateMenu();
+
+	/**飛んでいる魔法と、炎が当たったあとの光を止める・動かす*/
+	void PauseMagics(const bool isPause);
+
+	/**メニューの設定（音量・明るさ）を、音の係と明るさの係に伝える*/
+	void ApplyGameSetting();
 
 	/**場面を変えて、みんなに伝える*/
 	void ChangeScene(const EnScene scene);
@@ -73,6 +99,18 @@ private:
 
 	/**前の Game から受け取ったクリア画面の絵。ロードが終わったら消す*/
 	ResultUI* m_prevResultUI = nullptr;
+
+	/**ポーズ画面の絵。ポーズになったら作り、閉じたら消す*/
+	PauseUI* m_pauseUI = nullptr;
+
+	/**メニュー（音量・明るさ）。スタート画面とポーズ画面から開く。開いていないときは nullptr*/
+	MenuUI* m_menuUI = nullptr;
+
+	/**メニューの設定（音量・明るさ）。もう一度遊ぶときは、新しい Game にコピーを渡す*/
+	GameSetting m_gameSetting;
+
+	/**画面の明るさを変える係（3D の画面だけ。UI は変えない）*/
+	BrightnessFilter m_brightnessFilter;
 
 	UIManager* m_uiManager = nullptr;
 	/**デバッグGUIの魔法のパネル（F1 → メニューの Game → Magic で開く）*/

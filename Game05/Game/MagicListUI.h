@@ -17,6 +17,9 @@ public:
 	/**一覧を開く・閉じる・カーソルを動かす・選ぶときの音を鳴らすため*/
 	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
 
+	/**ポーズ中か（UIManager から）。ポーズ中は見えたまま、入力を受けない*/
+	void SetPause(const bool isPause) { m_isPause = isPause; }
+
 private:
 
 	/**Yボタン押したときに見える魔法かどうか*/
@@ -36,6 +39,9 @@ private:
 	EnMagicType m_cursorMagic = EnMagicType::None;
 
 	SpriteRender m_redSelectCircle;
+
+	/**ポーズ中か*/
+	bool m_isPause = false;
 
 };
 

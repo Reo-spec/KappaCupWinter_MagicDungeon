@@ -17,8 +17,13 @@ Character::~Character()
 {
 }
 
-void Character::Update() 
+void Character::Update()
 {
+	/**ポーズ中は何もしない。モデルは止まった形のまま描かれる*/
+	if (m_isPause) {
+		return;
+	}
+
 	/**燃焼など、続く効果のダメージを受ける
 	魔法で炎以外でも後遺ダメージがあればここを変える*/
 	const AttackValue influenceDamage = m_magicInfluence.CountDownBurn();
@@ -45,6 +50,10 @@ void Character::Damage(const AttackValue damage)
 {
 
 	if (m_baseStatus.hp<=0) {
+		return;
+	}
+
+	if(m_invincibleTimer > 0.0f) {
 		return;
 	}
 
@@ -76,6 +85,14 @@ void Character::Heal(const int heal)
 
 void Character::ReceiveMagic(const EnMagicType magicType, const int level, const AttackValue damage)
 {
+	if(m_isMagicAttack>0.0f||m_baseStatus.hp<=0) {
+		return;
+	}
+
+	if(m_invincibleTimer > 0.0f || m_baseStatus.hp <= 0) {
+		return;
+	}
+
 	/**弾が当たったときと同じく、効果を出してからダメージを受ける*/
 	m_magicInfluence.StartInfluence(magicType, level);
 

@@ -239,6 +239,10 @@
     <ClCompile Include="RewardGlowUI.cpp" />
     <ClCompile Include="KillReward.cpp" />
     <ClCompile Include="SoundManager.cpp" />
+    <ClCompile Include="GameSetting.cpp" />
+    <ClCompile Include="BrightnessFilter.cpp" />
+    <ClCompile Include="MenuUI.cpp" />
+    <ClCompile Include="PauseUI.cpp" />
     <ClCompile Include="FireHitLight.cpp" />
     <ClCompile Include="FloorTorch.cpp" />
     <ClCompile Include="Game.cpp" />
@@ -288,6 +292,10 @@
     <ClInclude Include="RewardGlowUI.h" />
     <ClInclude Include="KillReward.h" />
     <ClInclude Include="SoundManager.h" />
+    <ClInclude Include="GameSetting.h" />
+    <ClInclude Include="BrightnessFilter.h" />
+    <ClInclude Include="MenuUI.h" />
+    <ClInclude Include="PauseUI.h" />
     <ClInclude Include="FireHitLight.h" />
     <ClInclude Include="FloorTorch.h" />
     <ClInclude Include="Game.h" />

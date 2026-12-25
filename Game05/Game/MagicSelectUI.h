@@ -24,6 +24,9 @@ public:
 	/**回すときの音を鳴らすため*/
 	void SetSoundManager(SoundManager* soundManager) { m_soundManager = soundManager; }
 
+	/**ポーズ中か（UIManager から）。ポーズ中は見えたまま、入力を受けない*/
+	void SetPause(const bool isPause) { m_isPause = isPause; }
+
 private:
 
 	//UIの中心位置と半径の設定
@@ -41,6 +44,9 @@ private:
 
 	MagicManager* m_magicManager = nullptr;
 	SoundManager* m_soundManager = nullptr;
+
+	/**ポーズ中か*/
+	bool m_isPause = false;
 
 };
 

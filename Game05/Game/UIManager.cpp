@@ -39,7 +39,7 @@ void UIManager::Update()
 {
 	/**スタート画面とカメラが引く間は、UI を見せない。
 	UI の Start（絵の読み込み）がすんでから止めたいので、Update で止める*/
-	if (m_scene != EnScene::Play && m_isHideUI == false)
+	if (m_scene != EnScene::Play && m_scene != EnScene::Pause && m_isHideUI == false)
 	{
 		HideUI();
 	}
@@ -48,6 +48,10 @@ void UIManager::Update()
 void UIManager::SetScene(const EnScene scene)
 {
 	m_scene = scene;
+
+	/**ポーズ中は UI を見せたまま、入力を受ける UI（魔法の輪・魔法の一覧）だけ止める*/
+	m_magicSelectUI->SetPause(scene == EnScene::Pause);
+	m_magicListUI->SetPause(scene == EnScene::Pause);
 
 	/**UI は、カメラが引き終わってゲームが始まってから見せる*/
 	if (m_scene == EnScene::Play && m_isHideUI)

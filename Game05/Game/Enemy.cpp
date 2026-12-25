@@ -142,6 +142,25 @@ void IEnemy::Init(Vector3 position,const EnemyStatus&status)
 	g_loadTimePanel.EndSum("      Enemy: hp bar");
 }
 
+void IEnemy::SetScene(const EnScene scene)
+{
+	m_scene = scene;
+
+	/**ポーズ中は止める。氷の範囲の音（くり返し）も止め、閉じたら続きから鳴らす*/
+	SetPause(scene == EnScene::Pause);
+	if (m_iceAreaSound != nullptr)
+	{
+		if (scene == EnScene::Pause)
+		{
+			m_iceAreaSound->Pause();
+		}
+		if (scene == EnScene::Play)
+		{
+			m_iceAreaSound->Play(true);
+		}
+	}
+}
+
 void IEnemy::UpdateAction()
 {
 	/**氷の範囲の音は、クリア画面になっても鳴り続けないよう、場面の切り上げより先に数える*/

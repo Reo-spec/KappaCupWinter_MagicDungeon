@@ -43,8 +43,12 @@ bool MagicSelectUI::Start()
 
 }
 
-void MagicSelectUI::Update() 
+void MagicSelectUI::Update()
 {
+	if (m_isPause)
+	{
+		return;
+	}
 
 	//回転の入力を受け付ける
 	//変更したいと思う時の例(入力動作を全てひとまとめにしたいと思うなど)

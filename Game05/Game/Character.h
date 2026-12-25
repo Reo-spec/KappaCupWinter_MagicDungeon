@@ -46,6 +46,9 @@ public:
 
 	bool IsFrozen()const { return m_magicInfluence.IsFrozen(); }
 
+	/**ポーズ中か。ポーズ中は燃える・凍るのカウントも、動きも、アニメも止める*/
+	void SetPause(const bool isPause) { m_isPause = isPause; }
+
 protected:
 
 	virtual void UpdateAction();
@@ -83,6 +86,11 @@ protected:
 
 	/**魔法を撃って攻撃するか*/
 	bool m_isMagicAttack = false;
+
+	/**ポーズ中か*/
+	bool m_isPause = false;
+
+	float m_invincibleTimer = 0.0f;
 
 private:
 
